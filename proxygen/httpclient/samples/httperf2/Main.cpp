@@ -10,9 +10,4 @@
 #include <folly/portability/GFlags.h>
 #include <proxygen/httpclient/samples/httperf2/HTTPerf2.h>
 
-int main(int argc, char* argv[]) {
-  gflags::SetUsageMessage(std::string("\n\nusage: httperf2 (see flags)\n"));
-  auto _ = folly::Init(&argc, &argv, true);
-
-  return proxygen::httperf2();
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }

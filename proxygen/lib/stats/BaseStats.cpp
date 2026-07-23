@@ -13,6 +13,4 @@ DEFINE_bool(basestats_all_time_timeseries,
             "If true, BaseStats will use all-time aggregations");
 
 /*static*/
-bool proxygen::BaseStats::isAllTimeTimeseriesEnabled() {
-  return FLAGS_basestats_all_time_timeseries;
-}
+bool proxygen::BaseStats::isAllTimeTimeseriesEnabled() { __builtin_trap() /* STUB: not implemented */; }

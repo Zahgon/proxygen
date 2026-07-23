@@ -18,19 +18,13 @@ using namespace proxygen;
 using namespace proxygen::hpack;
 
 namespace {
-uint64_t bufLen(const std::unique_ptr<IOBuf>& buf) {
-  if (buf) {
-    return buf->computeChainDataLength();
-  }
-  return 0;
-}
+uint64_t bufLen(const std::unique_ptr<IOBuf>& buf) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 class HPACKQueueTests : public testing::TestWithParam<int> {
  public:
-  HPACKQueueTests() : queue(std::make_unique<HPACKQueue>(server)) {
-  }
+  HPACKQueueTests() : queue(std::make_unique<HPACKQueue>(server)) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   HPACKCodec client{TransportDirection::UPSTREAM};

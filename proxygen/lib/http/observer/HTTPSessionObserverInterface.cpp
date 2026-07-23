@@ -12,86 +12,56 @@ namespace proxygen {
 
 HTTPSessionObserverInterface::RequestStartedEvent::Builder&&
 HTTPSessionObserverInterface::RequestStartedEvent::Builder::setTimestamp(
-    const TimePoint& timestampIn) {
-  maybeTimestampRef = timestampIn;
-  return std::move(*this);
-}
+    const TimePoint& timestampIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::RequestStartedEvent::Builder&&
 HTTPSessionObserverInterface::RequestStartedEvent::Builder::setRequest(
-    const proxygen::HTTPMessage& requestIn) {
-  maybeRequestRef = requestIn;
-  return std::move(*this);
-}
+    const proxygen::HTTPMessage& requestIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::RequestStartedEvent::Builder&&
 HTTPSessionObserverInterface::RequestStartedEvent::Builder::
     setTxnObserverAccessor(
-        proxygen::HTTPTransactionObserverAccessor* txnObserverAccessorIn) {
-  maybeTxnObserverAccessorPtr = txnObserverAccessorIn;
-  return std::move(*this);
-}
+        proxygen::HTTPTransactionObserverAccessor* txnObserverAccessorIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::RequestStartedEvent
-HTTPSessionObserverInterface::RequestStartedEvent::Builder::build() && {
-  return RequestStartedEvent(*this);
-}
+HTTPSessionObserverInterface::RequestStartedEvent::Builder::build() && { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::RequestStartedEvent::RequestStartedEvent(
     const RequestStartedEvent::BuilderFields& builderFields)
     : timestamp(*CHECK_NOTNULL(builderFields.maybeTimestampRef.get_pointer())),
       request(*CHECK_NOTNULL(builderFields.maybeRequestRef.get_pointer())),
-      txnObserverAccessor(builderFields.maybeTxnObserverAccessorPtr) {
-}
+      txnObserverAccessor(builderFields.maybeTxnObserverAccessorPtr) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::PreWriteEvent::Builder&&
 HTTPSessionObserverInterface::PreWriteEvent::Builder::setPendingEgressBytes(
-    const uint64_t& pendingEgressBytesIn) {
-  maybePendingEgressBytesRef = pendingEgressBytesIn;
-  return std::move(*this);
-}
+    const uint64_t& pendingEgressBytesIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::PreWriteEvent::Builder&&
 HTTPSessionObserverInterface::PreWriteEvent::Builder::setTimestamp(
-    const TimePoint& timestampIn) {
-  maybeTimestampRef = timestampIn;
-  return std::move(*this);
-}
+    const TimePoint& timestampIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::PreWriteEvent
-HTTPSessionObserverInterface::PreWriteEvent::Builder::build() && {
-  return PreWriteEvent(*this);
-}
+HTTPSessionObserverInterface::PreWriteEvent::Builder::build() && { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::PreWriteEvent::PreWriteEvent(
     PreWriteEvent::BuilderFields& builderFields)
     : pendingEgressBytes(*CHECK_NOTNULL(
           builderFields.maybePendingEgressBytesRef.get_pointer())),
-      timestamp(*CHECK_NOTNULL(builderFields.maybeTimestampRef.get_pointer())) {
-}
+      timestamp(*CHECK_NOTNULL(builderFields.maybeTimestampRef.get_pointer())) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::PingReplyEvent::Builder&&
 HTTPSessionObserverInterface::PingReplyEvent::Builder::setId(
-    const uint64_t& idIn) {
-  maybeId = idIn;
-  return std::move(*this);
-}
+    const uint64_t& idIn) { __builtin_trap() /* STUB: not implemented */; }
 HTTPSessionObserverInterface::PingReplyEvent::Builder&&
 HTTPSessionObserverInterface::PingReplyEvent::Builder::setTimestamp(
-    const TimePoint& timestampIn) {
-  maybeTimestampRef = timestampIn;
-  return std::move(*this);
-}
+    const TimePoint& timestampIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::PingReplyEvent
-HTTPSessionObserverInterface::PingReplyEvent::Builder::build() && {
-  return PingReplyEvent(*this);
-}
+HTTPSessionObserverInterface::PingReplyEvent::Builder::build() && { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPSessionObserverInterface::PingReplyEvent::PingReplyEvent(
     PingReplyEvent::BuilderFields& builderFields)
     : id(*CHECK_NOTNULL(builderFields.maybeId.get_pointer())),
-      timestamp(*CHECK_NOTNULL(builderFields.maybeTimestampRef.get_pointer())) {
-}
+      timestamp(*CHECK_NOTNULL(builderFields.maybeTimestampRef.get_pointer())) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

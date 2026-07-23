@@ -146,64 +146,7 @@ quic::samples::FizzServerContextPtr createFizzServerContextImpl(
     fizz::server::ClientAuthMode clientAuth,
     const std::string& certificateFilePath,
     const std::string& keyFilePath,
-    bool insecureDefaultCert) {
-
-  std::string certData;
-  if (!certificateFilePath.empty()) {
-    folly::readFile(certificateFilePath.c_str(), certData);
-  }
-  std::string keyData;
-  if (!keyFilePath.empty()) {
-    folly::readFile(keyFilePath.c_str(), keyData);
-  }
-  if (insecureDefaultCert && certData.empty() && keyData.empty()) {
-    certData = kDefaultCertData;
-    keyData = kDefaultKeyData;
-  }
-  std::unique_ptr<fizz::SelfCert> cert;
-  fizz::Error err;
-  FIZZ_THROW_ON_ERROR(
-      fizz::openssl::CertUtils::makeSelfCert(cert, err, certData, keyData),
-      err);
-  auto certManager = std::make_shared<fizz::server::DefaultCertManager>();
-  certManager->addCertAndSetDefault(std::move(cert));
-
-  if (insecureDefaultCert) {
-    std::unique_ptr<fizz::SelfCert> cert2;
-    FIZZ_THROW_ON_ERROR(
-        fizz::openssl::CertUtils::makeSelfCert(
-            cert2, err, kPrime256v1CertData, kPrime256v1KeyData),
-        err);
-    certManager->addCert(std::move(cert2));
-  }
-
-  auto serverCtx = std::make_shared<fizz::server::FizzServerContext>();
-  serverCtx->setCertManager(certManager);
-  auto ticketCipher = std::make_shared<fizz::server::Aead128GCMTicketCipher<
-      fizz::server::TicketCodec<fizz::server::CertificateStorage::X509>>>(
-      serverCtx->getFactoryPtr(), std::move(certManager));
-  std::array<uint8_t, 32> ticketSeed;
-  folly::Random::secureRandom(ticketSeed.data(), ticketSeed.size());
-  ticketCipher->setTicketSecrets({{folly::range(ticketSeed)}});
-  serverCtx->setTicketCipher(ticketCipher);
-  serverCtx->setClientAuthMode(clientAuth);
-  serverCtx->setSupportedAlpns(supportedAlpns);
-  serverCtx->setAlpnMode(fizz::server::AlpnMode::Required);
-  serverCtx->setSendNewSessionTicket(true);
-  serverCtx->setEarlyDataFbOnly(false);
-  serverCtx->setVersionFallbackEnabled(false);
-
-  fizz::server::ClockSkewTolerance tolerance;
-  tolerance.before = std::chrono::minutes(-5);
-  tolerance.after = std::chrono::minutes(5);
-
-  std::shared_ptr<fizz::server::ReplayCache> replayCache =
-      std::make_shared<fizz::server::AllowAllReplayReplayCache>();
-
-  serverCtx->setEarlyDataSettings(true, tolerance, std::move(replayCache));
-
-  return serverCtx;
-}
+    bool insecureDefaultCert) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -213,19 +156,13 @@ FizzServerContextPtr createFizzServerContext(
     const std::vector<std::string>& supportedAlpns,
     fizz::server::ClientAuthMode clientAuth,
     const std::string& certificateFilePath,
-    const std::string& keyFilePath) {
-  return createFizzServerContextImpl(
-      supportedAlpns, clientAuth, certificateFilePath, keyFilePath, false);
-}
+    const std::string& keyFilePath) { __builtin_trap() /* STUB: not implemented */; }
 
 FizzServerContextPtr createFizzServerContextWithInsecureDefault(
     const std::vector<std::string>& supportedAlpns,
     fizz::server::ClientAuthMode clientAuth,
     const std::string& certificateFilePath,
-    const std::string& keyFilePath) {
-  return createFizzServerContextImpl(
-      supportedAlpns, clientAuth, certificateFilePath, keyFilePath, true);
-}
+    const std::string& keyFilePath) { __builtin_trap() /* STUB: not implemented */; }
 
 FizzClientContextPtr createFizzClientContext(
     const HQBaseParams& params,
@@ -270,18 +207,6 @@ FizzClientContextPtr createFizzClientContext(
 wangle::SSLContextConfig createSSLContext(
     const HQBaseParams& params,
     const std::string& certificateFilePath,
-    const std::string& keyFilePath) {
-  wangle::SSLContextConfig sslCfg;
-  sslCfg.isDefault = true;
-  sslCfg.clientVerification =
-      folly::SSLContext::VerifyClientCertificate::DO_NOT_REQUEST;
-  if (!certificateFilePath.empty() && !keyFilePath.empty()) {
-    sslCfg.setCertificate(certificateFilePath, keyFilePath, "");
-  } else {
-    sslCfg.setCertificateBuf(kDefaultCertData, kDefaultKeyData);
-  }
-  sslCfg.setNextProtocols({"h2"});
-  return sslCfg;
-}
+    const std::string& keyFilePath) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace quic::samples

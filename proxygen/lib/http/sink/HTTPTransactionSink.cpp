@@ -12,54 +12,16 @@
 
 namespace proxygen {
 
-int HTTPTransactionSink::getTCPTransportFD() const {
-  auto transport = httpTransaction_->getTransport().getUnderlyingTransport();
-  const folly::AsyncSocket* sock = nullptr;
-  if (transport) {
-    sock = transport->getUnderlyingTransport<folly::AsyncSocket>();
-  }
-  if (sock) {
-    return sock->getNetworkSocket().toFd();
-  }
-  return -1;
-}
+int HTTPTransactionSink::getTCPTransportFD() const { __builtin_trap() /* STUB: not implemented */; }
 
 const folly::AsyncTransportCertificate*
-HTTPTransactionSink::getPeerCertificate() const {
-  auto transport = httpTransaction_->getTransport().getUnderlyingTransport();
-  if (transport) {
-    return transport->getPeerCertificate();
-  } else {
-    auto quicSocket = getQUICTransport();
-    if (quicSocket) {
-      return quicSocket->getPeerCertificate().get();
-    }
-  }
-  return nullptr;
-}
+HTTPTransactionSink::getPeerCertificate() const { __builtin_trap() /* STUB: not implemented */; }
 
-quic::QuicSocket* HTTPTransactionSink::getQUICTransport() const {
-  auto session = httpTransaction_->getTransport().getHTTPSessionBase();
-  if (session && session->getType() == HTTPTransaction::Transport::Type::QUIC) {
-    return static_cast<HQSession*>(session)->getQuicSocket();
-  }
-  return nullptr;
-}
+quic::QuicSocket* HTTPTransactionSink::getQUICTransport() const { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPTransactionSink::sendPing(uint64_t data) noexcept {
-  if (auto* session = httpTransaction_->getTransport().getHTTPSessionBase()) {
-    session->sendPing(data);
-  }
-}
+void HTTPTransactionSink::sendPing(uint64_t data) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 bool HTTPTransactionSink::addSessionObserver(
-    HTTPSessionObserverContainer::ManagedObserver* observer) noexcept {
-  auto* session = httpTransaction_->getTransport().getHTTPSessionBase();
-  if (!session) {
-    return false;
-  }
-  session->addObserver(observer);
-  return true;
-}
+    HTTPSessionObserverContainer::ManagedObserver* observer) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

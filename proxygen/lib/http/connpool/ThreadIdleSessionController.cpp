@@ -12,26 +12,13 @@ namespace proxygen {
 
 ThreadIdleSessionController::ThreadIdleSessionController(
     uint32_t totalIdleSessions)
-    : totalIdleSessions_(totalIdleSessions) {
-}
+    : totalIdleSessions_(totalIdleSessions) { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadIdleSessionController::onAttachIdle(SessionHolder* holder) {
-  idleSessionsLRU_.push_back(*holder);
-  purgeExcessIdleSessions();
-}
+void ThreadIdleSessionController::onAttachIdle(SessionHolder* holder) { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadIdleSessionController::onDetachIdle(SessionHolder* holder) {
-  idleSessionsLRU_.erase(idleSessionsLRU_.iterator_to(*holder));
-}
+void ThreadIdleSessionController::onDetachIdle(SessionHolder* holder) { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadIdleSessionController::purgeExcessIdleSessions() {
-  while (idleSessionsLRU_.size() > totalIdleSessions_) {
-    SessionHolder& holder = idleSessionsLRU_.front();
-    holder.drain();
-  }
-}
+void ThreadIdleSessionController::purgeExcessIdleSessions() { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t ThreadIdleSessionController::getTotalIdleSessions() const {
-  return idleSessionsLRU_.size();
-}
+uint32_t ThreadIdleSessionController::getTotalIdleSessions() const { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen

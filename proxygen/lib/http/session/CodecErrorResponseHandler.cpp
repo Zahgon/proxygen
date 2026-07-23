@@ -14,43 +14,27 @@ using std::unique_ptr;
 namespace proxygen {
 
 CodecErrorResponseHandler::CodecErrorResponseHandler(ErrorCode /*statusCode*/)
-    : txn_(nullptr) {
-}
+    : txn_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
 CodecErrorResponseHandler::~CodecErrorResponseHandler() = default;
 
-void CodecErrorResponseHandler::setTransaction(HTTPTransaction* txn) noexcept {
-  txn_ = txn;
-}
+void CodecErrorResponseHandler::setTransaction(HTTPTransaction* txn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void CodecErrorResponseHandler::detachTransaction() noexcept {
-  delete this;
-}
+void CodecErrorResponseHandler::detachTransaction() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void CodecErrorResponseHandler::onHeadersComplete(
-    std::unique_ptr<HTTPMessage> /*msg*/) noexcept {
-  VLOG(4) << "discarding headers";
-}
+    std::unique_ptr<HTTPMessage> /*msg*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void CodecErrorResponseHandler::onBody(unique_ptr<IOBuf> /*chain*/) noexcept {
-  VLOG(4) << "discarding request body";
-}
+void CodecErrorResponseHandler::onBody(unique_ptr<IOBuf> /*chain*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void CodecErrorResponseHandler::onTrailers(
-    unique_ptr<HTTPHeaders> /*trailers*/) noexcept {
-  VLOG(4) << "discarding request trailers";
-}
+    unique_ptr<HTTPHeaders> /*trailers*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void CodecErrorResponseHandler::onEOM() noexcept {
-}
+void CodecErrorResponseHandler::onEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void CodecErrorResponseHandler::onUpgrade(
-    UpgradeProtocol /*protocol*/) noexcept {
-}
+    UpgradeProtocol /*protocol*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void CodecErrorResponseHandler::onError(const HTTPException& error) noexcept {
-  VLOG(4) << "processing error " << error;
-  txn_->sendAbort();
-}
+void CodecErrorResponseHandler::onError(const HTTPException& error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

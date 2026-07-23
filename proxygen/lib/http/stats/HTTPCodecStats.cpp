@@ -62,125 +62,34 @@ TLHTTPCodecStats::TLHTTPCodecStats(const std::string& prefix)
       egressGoaway_(prefix + "_egress_goaway", SUM, RATE),
       egressGoawayDrain_(prefix + "_egress_goaway_drain", SUM, RATE),
       egressWindowUpdate_(prefix + "_egress_window_update", SUM, RATE),
-      egressPriority_(prefix + "_egress_priority", SUM, RATE) {
-  ingressRstStatus_.reserve(kErrorStrings.size());
-  egressRstStatus_.reserve(kErrorStrings.size());
-  ingressGoawayStatus_.reserve(kErrorStrings.size());
-  egressGoawayStatus_.reserve(kErrorStrings.size());
-  for (auto errString : kErrorStrings) {
-    ingressRstStatus_.emplace_back(prefix + "_ingress_rst_" + errString, SUM);
-    egressRstStatus_.emplace_back(prefix + "_egress_rst_" + errString, SUM);
-    ingressGoawayStatus_.emplace_back(prefix + "_ingress_goaway_" + errString,
-                                      SUM);
-    egressGoawayStatus_.emplace_back(prefix + "_egress_goaway_" + errString,
-                                     SUM);
-  }
-}
+      egressPriority_(prefix + "_egress_priority", SUM, RATE) { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPCodecStats::incrementParallelConn(int64_t amount) {
-  openConn_.incrementValue(amount);
-}
-void TLHTTPCodecStats::recordIngressSynStream() {
-  ingressSynStream_.add(1);
-}
-void TLHTTPCodecStats::recordIngressSynReply() {
-  ingressSynReply_.add(1);
-}
-void TLHTTPCodecStats::recordIngressPushPromise() {
-  ingressPushPromise_.add(1);
-}
-void TLHTTPCodecStats::recordIngressExStream() {
-  ingressExStream_.add(1);
-}
-void TLHTTPCodecStats::recordIngressData() {
-  ingressData_.add(1);
-}
-void TLHTTPCodecStats::recordIngressRst(ErrorCode statusCode) {
-  ingressRst_.add(1);
-  auto index = uint32_t(statusCode);
-  if (index >= kErrorStrings.size()) {
-    LOG(ERROR) << "Unknown ingress reset status code=" << index;
-    index = (uint32_t)ErrorCode::PROTOCOL_ERROR;
-  }
-  ingressRstStatus_[index].add(1);
-}
-void TLHTTPCodecStats::recordIngressSettings() {
-  ingressSettings_.add(1);
-}
-void TLHTTPCodecStats::recordIngressPingRequest() {
-  ingressPingRequest_.add(1);
-}
-void TLHTTPCodecStats::recordIngressPingReply() {
-  ingressPingReply_.add(1);
-}
-void TLHTTPCodecStats::recordIngressGoaway(ErrorCode statusCode) {
-  ingressGoaway_.add(1);
-  auto index = uint32_t(statusCode);
-  if (index >= kErrorStrings.size()) {
-    LOG(ERROR) << "Unknown ingress goaway status code=" << index;
-    index = (uint32_t)ErrorCode::PROTOCOL_ERROR;
-  }
-  ingressGoawayStatus_[index].add(1);
-}
-void TLHTTPCodecStats::recordIngressGoawayDrain() {
-  ingressGoawayDrain_.add(1);
-}
-void TLHTTPCodecStats::recordIngressWindowUpdate() {
-  ingressWindowUpdate_.add(1);
-}
-void TLHTTPCodecStats::recordIngressPriority() {
-  ingressPriority_.add(1);
-}
-void TLHTTPCodecStats::recordEgressSynStream() {
-  egressSynStream_.add(1);
-}
-void TLHTTPCodecStats::recordEgressSynReply() {
-  egressSynReply_.add(1);
-}
-void TLHTTPCodecStats::recordEgressPushPromise() {
-  egressPushPromise_.add(1);
-}
-void TLHTTPCodecStats::recordEgressExStream() {
-  egressExStream_.add(1);
-}
-void TLHTTPCodecStats::recordEgressData() {
-  egressData_.add(1);
-}
-void TLHTTPCodecStats::recordEgressRst(ErrorCode statusCode) {
-  egressRst_.add(1);
-  auto index = uint32_t(statusCode);
-  if (index >= kErrorStrings.size()) {
-    LOG(ERROR) << "Unknown egress reset status code=" << index;
-    index = (uint32_t)ErrorCode::PROTOCOL_ERROR;
-  }
-  egressRstStatus_[index].add(1);
-}
-void TLHTTPCodecStats::recordEgressSettings() {
-  egressSettings_.add(1);
-}
-void TLHTTPCodecStats::recordEgressPingRequest() {
-  egressPingRequest_.add(1);
-}
-void TLHTTPCodecStats::recordEgressPingReply() {
-  egressPingReply_.add(1);
-}
-void TLHTTPCodecStats::recordEgressGoaway(ErrorCode statusCode) {
-  egressGoaway_.add(1);
-  auto index = uint32_t(statusCode);
-  if (index >= kErrorStrings.size()) {
-    LOG(ERROR) << "Unknown egress goaway status code=" << index;
-    index = (uint32_t)ErrorCode::PROTOCOL_ERROR;
-  }
-  egressGoawayStatus_[index].add(1);
-}
-void TLHTTPCodecStats::recordEgressGoawayDrain() {
-  egressGoawayDrain_.add(1);
-}
-void TLHTTPCodecStats::recordEgressWindowUpdate() {
-  egressWindowUpdate_.add(1);
-}
-void TLHTTPCodecStats::recordEgressPriority() {
-  egressPriority_.add(1);
-}
+void TLHTTPCodecStats::incrementParallelConn(int64_t amount) { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressSynStream() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressSynReply() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressPushPromise() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressExStream() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressData() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressRst(ErrorCode statusCode) { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressSettings() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressPingRequest() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressPingReply() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressGoaway(ErrorCode statusCode) { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressGoawayDrain() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressWindowUpdate() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordIngressPriority() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressSynStream() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressSynReply() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressPushPromise() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressExStream() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressData() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressRst(ErrorCode statusCode) { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressSettings() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressPingRequest() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressPingReply() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressGoaway(ErrorCode statusCode) { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressGoawayDrain() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressWindowUpdate() { __builtin_trap() /* STUB: not implemented */; }
+void TLHTTPCodecStats::recordEgressPriority() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

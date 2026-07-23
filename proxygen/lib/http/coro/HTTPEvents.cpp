@@ -14,9 +14,7 @@ namespace proxygen::coro {
 
 HTTPHeaderEvent::HTTPHeaderEvent(std::unique_ptr<HTTPMessage> inHeaders,
                                  bool inEOM) noexcept
-    : headers(std::move(inHeaders)), eom(inEOM) {
-  XCHECK(headers->isFinal() || !eom);
-}
+    : headers(std::move(inHeaders)), eom(inEOM) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPHeaderEvent::~HTTPHeaderEvent() noexcept = default;
 
@@ -24,65 +22,18 @@ HTTPHeaderEvent::HTTPHeaderEvent(HTTPHeaderEvent&& goner) noexcept = default;
 HTTPHeaderEvent& HTTPHeaderEvent::operator=(HTTPHeaderEvent&& goner) noexcept =
     default;
 
-void HTTPHeaderEvent::describe(std::ostream& os) const {
-  os << "HTTPHeaderEvent, final=" << ((isFinal()) ? "true" : "false")
-     << ", eom=" << (eom ? "true" : "false");
-  os << *headers;
-}
+void HTTPHeaderEvent::describe(std::ostream& os) const { __builtin_trap() /* STUB: not implemented */; }
 
-HTTPPushEvent::~HTTPPushEvent() {
-  if (pushSource_) {
-    pushSource_->stopReading(folly::none);
-    pushSource_ = nullptr;
-  }
-}
+HTTPPushEvent::~HTTPPushEvent() { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPPushEvent::describe(std::ostream& os) const {
-  os << *promise;
-}
+void HTTPPushEvent::describe(std::ostream& os) const { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPBodyEvent::describe(std::ostream& os) const {
-  os << "HTTPBodyEvent: eom=" << (eom ? "true" : "false") << ", ";
-  switch (eventType) {
-    case BODY:
-      os << "type=BODY, len=" << event.body.chainLength();
-      break;
-    case DATAGRAM:
-      os << "type=DATAGRAM, len=" << event.datagram->computeChainDataLength();
-      break;
-    case PUSH_PROMISE:
-      os << "type=PUSH_PROMISE, promise: " << event.push;
-      break;
-    case TRAILERS:
-      os << "type=TRAILERS, trailers: ";
-      event.trailers->forEach(
-          [&os](const std::string& name, const std::string& value) {
-            os << " " << stripCntrlChars(name) << ": " << stripCntrlChars(value)
-               << std::endl;
-          });
-      break;
-    case SUSPEND:
-      os << "type=SUSPEND";
-      break;
-    default:
-      // no-op
-      break;
-  }
-}
+void HTTPBodyEvent::describe(std::ostream& os) const { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, const HTTPHeaderEvent& event) {
-  event.describe(os);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const HTTPHeaderEvent& event) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, const HTTPPushEvent& event) {
-  event.describe(os);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const HTTPPushEvent& event) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, const HTTPBodyEvent& event) {
-  event.describe(os);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const HTTPBodyEvent& event) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

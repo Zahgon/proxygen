@@ -10,40 +10,8 @@
 
 namespace proxygen::hq {
 
-std::ostream& operator<<(std::ostream& os, UnidirectionalStreamType type) {
-  switch (type) {
-    case UnidirectionalStreamType::CONTROL:
-      os << "control";
-      break;
-    case UnidirectionalStreamType::QPACK_ENCODER:
-      os << "QPACK encoder";
-      break;
-    case UnidirectionalStreamType::QPACK_DECODER:
-      os << "QPACK decoder";
-      break;
-    case UnidirectionalStreamType::PUSH:
-      os << "push";
-      break;
-    default:
-      os << "unknown";
-      break;
-  }
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, UnidirectionalStreamType type) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, StreamDirection direction) {
-  switch (direction) {
-    case StreamDirection::INGRESS:
-      os << "ingress";
-      break;
-    case StreamDirection::EGRESS:
-      os << "egress";
-      break;
-    default:
-      os << "unknown";
-      break;
-  }
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, StreamDirection direction) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::hq

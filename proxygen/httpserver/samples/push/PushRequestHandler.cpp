@@ -22,89 +22,21 @@ const std::string kPushFileName("proxygen/httpserver/samples/push/pusheen.txt");
 std::string gPushBody;
 
 // Create a large body so we can give time for the push request to be made
-std::string createLargeBody() {
-  std::string data = gPushBody;
-  while (data.size() < 1000 * 1000) {
-    data += gPushBody;
-  }
-  return data;
-}
+std::string createLargeBody() { __builtin_trap() /* STUB: not implemented */; }
 
-PushRequestHandler::PushRequestHandler(PushStats* stats) : stats_(stats) {
-  if (gPushBody.empty()) {
-    CHECK(folly::readFile(kPushFileName.c_str(), gPushBody))
-        << "Failed to read push file=" << kPushFileName;
-  }
-}
+PushRequestHandler::PushRequestHandler(PushStats* stats) : stats_(stats) { __builtin_trap() /* STUB: not implemented */; }
 
 void PushRequestHandler::onRequest(
-    std::unique_ptr<HTTPMessage> headers) noexcept {
-  stats_->recordRequest();
-  if (!headers->getHeaders().getSingleOrEmpty("X-PushIt").empty()) {
-    const auto downstreamPush = downstream_->newPushedResponse(new PushHandler);
-    if (downstreamPush.hasError()) {
-      LOG(ERROR) << "can't push: " << getErrorString(downstreamPush.error());
-      return;
-    }
-    downstreamPush_ = downstreamPush.value();
+    std::unique_ptr<HTTPMessage> headers) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    if (headers->getPathAsStringPiece() == "/requestLargePush") {
-      LOG(INFO) << "sending large push ";
+void PushRequestHandler::onBody(std::unique_ptr<folly::IOBuf> body) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      ResponseBuilder(downstreamPush_)
-          .promise("/largePush",
-                   headers->getHeaders().getSingleOrEmpty(HTTP_HEADER_HOST),
-                   HTTPMethod::GET)
-          .send();
+void PushRequestHandler::onEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      ResponseBuilder(downstreamPush_)
-          .status(200, "OK")
-          .body(createLargeBody())
-          .sendWithEOM();
-    } else {
-      LOG(INFO) << "sending small push ";
+void PushRequestHandler::onUpgrade(UpgradeProtocol /*protocol*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      ResponseBuilder(downstreamPush_)
-          .promise("/pusheen",
-                   headers->getHeaders().getSingleOrEmpty(HTTP_HEADER_HOST),
-                   HTTPMethod::GET)
-          .send();
+void PushRequestHandler::requestComplete() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      ResponseBuilder(downstreamPush_)
-          .status(200, "OK")
-          .body(gPushBody)
-          .sendWithEOM();
-    }
-  }
-}
-
-void PushRequestHandler::onBody(std::unique_ptr<folly::IOBuf> body) noexcept {
-  if (body_) {
-    body_->prependChain(std::move(body));
-  } else {
-    body_ = std::move(body);
-  }
-}
-
-void PushRequestHandler::onEOM() noexcept {
-  ResponseBuilder(downstream_)
-      .status(200, "OK")
-      .header("Request-Number",
-              folly::to<std::string>(stats_->getRequestCount()))
-      .body(std::move(body_))
-      .sendWithEOM();
-}
-
-void PushRequestHandler::onUpgrade(UpgradeProtocol /*protocol*/) noexcept {
-  // handler doesn't support upgrades
-}
-
-void PushRequestHandler::requestComplete() noexcept {
-  delete this;
-}
-
-void PushRequestHandler::onError(ProxygenError /*err*/) noexcept {
-  delete this;
-}
+void PushRequestHandler::onError(ProxygenError /*err*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace PushService

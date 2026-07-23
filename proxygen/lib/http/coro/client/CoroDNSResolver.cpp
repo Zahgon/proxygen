@@ -25,133 +25,46 @@ using StatsCollector = DNSResolver::StatsCollector;
 static folly::EventBaseLocal<DNSResolver::UniquePtr> resolver_;
 static folly::EventBaseLocal<std::unique_ptr<StatsCollector>> stats_;
 
-bool hasDNSResolverInstance(folly::EventBase* evb) {
-  return resolver_.get(*evb) != nullptr;
-}
+bool hasDNSResolverInstance(folly::EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
-bool hasStatsCollector(folly::EventBase* evb) {
-  return stats_.get(*evb);
-}
+bool hasStatsCollector(folly::EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
-StatsCollector* getStatsCollector(folly::EventBase* evb) {
-  XCHECK(hasStatsCollector(evb));
-  return stats_.get(*evb)->get();
-}
+StatsCollector* getStatsCollector(folly::EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
-DNSResolver::UniquePtr* getDNSResolverInstance(folly::EventBase* evb) {
-  if (hasDNSResolverInstance(evb)) {
-    return resolver_.get(*evb);
-  }
-
-  if (auto dnsModule = DNSModule::get()) {
-    auto resolver = dnsModule->provideDNSResolver(evb);
-    if (hasStatsCollector(evb)) {
-      resolver->setStatsCollector(getStatsCollector(evb));
-    }
-    resolver_.try_emplace(*evb, std::move(resolver));
-  }
-
-  // returns nullptr if DNSModule::get() == nullptr (i.e. on shutdown)
-  return resolver_.get(*evb);
-}
+DNSResolver::UniquePtr* getDNSResolverInstance(folly::EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 namespace proxygen::coro {
 
 BatonResolutionCallback::BatonResolutionCallback(folly::coro::Baton& baton)
-    : baton_(baton) {
-}
+    : baton_(baton) { __builtin_trap() /* STUB: not implemented */; }
 
 void BatonResolutionCallback::resolutionSuccess(
-    std::vector<DNSResolver::Answer> ans) noexcept {
-  answers = std::move(ans);
-  baton_.post();
-}
+    std::vector<DNSResolver::Answer> ans) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void BatonResolutionCallback::resolutionError(
-    const folly::exception_wrapper& exp) noexcept {
-  exception = exp;
-  baton_.post();
-}
+    const folly::exception_wrapper& exp) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::vector<folly::SocketAddress> BatonResolutionCallback::extractAddresses()
-    const {
-  std::vector<folly::SocketAddress> addrs;
-  for (const auto& answer : answers) {
-    if (answer.type == DNSResolver::Answer::AT_ADDRESS) {
-      addrs.push_back(answer.address);
-    }
-  }
-  // fallback to unsorted addresses if rfc6724_sort throws an exception
-  if (!addrs.empty()) {
-    folly::makeTryWith([&]() { rfc6724_sort(addrs); });
-  }
-  return addrs;
-}
+    const { __builtin_trap() /* STUB: not implemented */; }
 
 void CoroDNSResolver::emplaceStatsCollector(
-    folly::EventBase* evb, std::unique_ptr<StatsCollector> statsCollector) {
-  stats_.try_emplace(*evb, std::move(statsCollector));
-}
+    folly::EventBase* evb, std::unique_ptr<StatsCollector> statsCollector) { __builtin_trap() /* STUB: not implemented */; }
 
 void CoroDNSResolver::resetDNSResolverInstance(folly::EventBase* evb,
-                                               DNSResolver::UniquePtr ptr) {
-  if (hasDNSResolverInstance(evb)) {
-    resolver_.erase(*evb);
-  }
-  resolver_.try_emplace(*evb, std::move(ptr));
-}
+                                               DNSResolver::UniquePtr ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<std::vector<folly::SocketAddress>>
 CoroDNSResolver::resolveHostAll(folly::EventBase* evb,
                                 std::string hostname,
                                 std::chrono::milliseconds timeout,
-                                DNSResolver* resolver) {
-
-  folly::coro::Baton baton;
-  BatonResolutionCallback cb(baton);
-
-  if (resolver) {
-    resolver->resolveHostname(&cb, hostname, timeout, AF_UNSPEC);
-  } else if (auto* res = getDNSResolverInstance(evb)) {
-    res->get()->resolveHostname(&cb, hostname, timeout, AF_UNSPEC);
-  } else {
-    // fail dns request during shutdown; signal baton to avoid blocking
-    cb.exception = folly::make_exception_wrapper<DNSResolver::Exception>(
-        DNSResolver::SHUTDOWN, "shutting down");
-    baton.post();
-  }
-
-  co_await baton;
-
-  if (cb.exception) {
-    co_yield co_error(cb.exception);
-  }
-  auto addrs = cb.extractAddresses();
-  if (addrs.empty()) {
-    co_yield co_error(DNSResolver::makeNoNameException());
-  }
-  co_return addrs;
-}
+                                DNSResolver* resolver) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<CoroDNSResolver::Result> CoroDNSResolver::resolveHost(
     folly::EventBase* evb,
     std::string hostname,
     std::chrono::milliseconds timeout,
-    DNSResolver* resolver) {
-  auto addrs = co_await co_nothrow(CoroDNSResolver::resolveHostAll(
-      evb, std::move(hostname), timeout, resolver));
-
-  CoroDNSResolver::Result result;
-  result.primary = std::move(addrs.front());
-  for (auto it = addrs.begin() + 1; it != addrs.end(); ++it) {
-    if (it->getFamily() != result.primary.getFamily()) {
-      result.fallback = std::move(*it);
-      break;
-    }
-  }
-  co_return result;
-}
+    DNSResolver* resolver) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

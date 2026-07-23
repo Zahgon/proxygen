@@ -23,23 +23,9 @@ HTTPConnectStream::HTTPConnectStream(Ownership ownership,
           session->getEventBase(), folly::none, this, egressBufferSize)),
       localAddr_(session->getLocalAddress()),
       peerAddr_(session->getPeerAddress()),
-      connectHeaders_(std::move(connectHeaders)) {
-  egressSource_->setHeapAllocated();
-  if (session_) {
-    session_->addLifecycleObserver(this);
-  }
-}
+      connectHeaders_(std::move(connectHeaders)) { __builtin_trap() /* STUB: not implemented */; }
 
-HTTPConnectStream::~HTTPConnectStream() {
-  close();
-  if (session_) {
-    session_->removeLifecycleObserver(this);
-    session_->initiateDrain();
-  }
-  if (egressSource_) {
-    egressSource_->setCallback(nullptr);
-  }
-}
+HTTPConnectStream::~HTTPConnectStream() { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<std::unique_ptr<HTTPConnectStream>>
 HTTPConnectStream::connect(CoroSessionHandle session,
@@ -47,13 +33,7 @@ HTTPConnectStream::connect(CoroSessionHandle session,
                            std::string authority,
                            std::chrono::milliseconds timeout,
                            RequestHeaderMap connectHeaders,
-                           size_t egressBufferSize) {
-  std::unique_ptr<HTTPConnectStream> transport{new HTTPConnectStream(
-      Ownership::Shared, session, std::move(connectHeaders), egressBufferSize)};
-  co_await transport->connectImpl(
-      session, std::move(reservation), std::move(authority), timeout);
-  co_return transport;
-}
+                           size_t egressBufferSize) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<std::unique_ptr<HTTPConnectStream>>
 HTTPConnectStream::connectUnique(
@@ -62,112 +42,31 @@ HTTPConnectStream::connectUnique(
     std::string authority,
     std::chrono::milliseconds timeout,
     RequestHeaderMap connectHeaders,
-    size_t egressBufferSize) {
-  std::unique_ptr<HTTPConnectStream> transport{new HTTPConnectStream(
-      Ownership::Unique, session, std::move(connectHeaders), egressBufferSize)};
-  co_await transport->connectImpl(
-      session, std::move(reservation), std::move(authority), timeout);
-  co_return transport;
-}
+    size_t egressBufferSize) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<void> HTTPConnectStream::connectImpl(
     CoroSessionHandle session,
     HTTPCoroSession::RequestReservation reservation,
     std::string authority,
-    std::chrono::milliseconds timeout) {
-  auto connectRequest = std::make_unique<HTTPMessage>();
-  connectRequest->setMethod(HTTPMethod::CONNECT);
-  connectRequest->setHTTPVersion(1, 1);
-  uint16_t upstreamPort = 0;
-  auto connectURL = connectRequest->setURL(authority);
-  if (connectURL.valid()) {
-    upstreamPort = connectURL.port();
-  }
-  connectRequest->getHeaders().set(HTTP_HEADER_HOST, authority);
-  for (auto& header : connectHeaders_) {
-    connectRequest->getHeaders().add(header.first, std::move(header.second));
-  }
-  connectHeaders_.clear();
-  egressSource_->headers(std::move(connectRequest), false);
-  ingressSource_ = std::make_unique<HTTPSourceHolder>(
-      co_await session->sendRequest(egressSource_, std::move(reservation)));
-  ingressSource_->setReadTimeout(timeout);
-  while (true) {
-    auto headerEvent = co_await ingressSource_->readHeaderEvent();
-    if (!headerEvent.isFinal()) {
-      continue;
-    }
-    auto status = headerEvent.headers->getStatusCode();
-    if (status / 100 != 2) {
-      egressSource_->abort(HTTPErrorCode::CONNECT_ERROR);
-      co_yield folly::coro::co_error(std::runtime_error(folly::to<std::string>(
-          "CONNECT to ", authority, " failed status=", status)));
-    }
-    auto upstreamAddress =
-        headerEvent.headers->getHeaders().getSingleOrEmpty("X-Connected-To");
-    if (!upstreamAddress.empty()) {
-      try {
-        folly::SocketAddress peerAddr;
-        peerAddr.setFromIpPort(upstreamAddress, upstreamPort);
-        peerAddr_ = std::move(peerAddr);
-      } catch (const std::exception& ex) {
-        XLOG(ERR) << "Upstream returned invalid X-Connected-To: "
-                  << upstreamAddress << " err=" << ex.what();
-      }
-    }
-    break; // meh
-  }
-  // Successfully connected!
-  egressSource_->setStreamID(*ingressSource_->getStreamID());
-  co_return;
-}
+    std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPConnectStream::bytesProcessed(HTTPCodec::StreamID id,
                                        size_t amount,
-                                       size_t toAck) {
-  if (callback_) {
-    callback_->bytesProcessed(id, amount, toAck);
-  }
-}
+                                       size_t toAck) { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPConnectStream::windowOpen(HTTPCodec::StreamID id) {
-  if (callback_) {
-    callback_->windowOpen(id);
-  }
-}
+void HTTPConnectStream::windowOpen(HTTPCodec::StreamID id) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPConnectStream::sourceComplete(HTTPCodec::StreamID id,
-                                       folly::Optional<HTTPError> error) {
-  egressSource_ = nullptr;
-  egressError_ = std::move(error);
-  if (callback_) {
-    callback_->sourceComplete(id, egressError_);
-  }
-}
+                                       folly::Optional<HTTPError> error) { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPConnectStream::shutdownRead() {
-  if (canRead()) {
-    ingressSource_->stopReading();
-  }
-}
+void HTTPConnectStream::shutdownRead() { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPConnectStream::shutdownWrite() {
-  if (canWrite()) {
-    egressSource_->eom();
-  }
-}
+void HTTPConnectStream::shutdownWrite() { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPConnectStream::close() {
-  shutdownRead();
-  shutdownWrite();
-}
+void HTTPConnectStream::close() { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPConnectStream::canRead() const {
-  return *ingressSource_;
-}
+bool HTTPConnectStream::canRead() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPConnectStream::canWrite() const {
-  return (egressSource_ && !egressSource_->isEOMSeen() && !egressError_);
-}
+bool HTTPConnectStream::canWrite() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

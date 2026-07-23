@@ -20,191 +20,57 @@ HTTPTransactionAdaptorSource::HTTPTransactionAdaptorSource(
     folly::EventBase* evb)
     : evb_(evb),
       ingressSource_(evb, folly::none, this /*callback */),
-      egressResumed_(evb, kDefaultEgressTimeout) {
-
-  gate_.then([this] { delete this; });
-
-  // egress starts unpaused.
-  egressResumed_.signal();
-}
+      egressResumed_(evb, kDefaultEgressTimeout) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionAdaptorSource* HTTPTransactionAdaptorSource::create(
-    folly::EventBase* evb) {
-  return new HTTPTransactionAdaptorSource(evb);
-}
+    folly::EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
-HTTPTransactionAdaptorSource::~HTTPTransactionAdaptorSource() {
-  XCHECK(!txn_);
-  XCHECK(ingressSource_.inputFinished());
-}
+HTTPTransactionAdaptorSource::~HTTPTransactionAdaptorSource() { __builtin_trap() /* STUB: not implemented */; }
 
-folly::CancellationToken HTTPTransactionAdaptorSource::getCancelToken() {
-  return cancelSource_.getToken();
-}
+folly::CancellationToken HTTPTransactionAdaptorSource::getCancelToken() { __builtin_trap() /* STUB: not implemented */; }
 
-HTTPSource* HTTPTransactionAdaptorSource::getIngressSource() {
-  return &ingressSource_;
-}
+HTTPSource* HTTPTransactionAdaptorSource::getIngressSource() { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPTransactionAdaptorSource::setEgressSource(
-    HTTPSourceHolder egressSource) {
-  egressSource_ = std::move(egressSource);
-  startEgressLoop();
-}
+    HTTPSourceHolder egressSource) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPTransactionAdaptorSource::setTransaction(
-    HTTPTransaction* txn) noexcept {
-  txn_ = txn;
-}
+    HTTPTransaction* txn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPTransactionAdaptorSource::detachTransaction() noexcept {
-  requestCancellation();
-
-  if (egressSource_) {
-    egressSource_.stopReading();
-    egressSource_ = nullptr;
-  }
-
-  txn_ = nullptr;
-  gate_.set(Event::EgressComplete);
-}
+void HTTPTransactionAdaptorSource::detachTransaction() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPTransactionAdaptorSource::onHeadersComplete(
-    std::unique_ptr<HTTPMessage> msg) noexcept {
-  // When using http/1.1, ingress must be paused during a WebSocket request.
-  if (msg->isIngressWebsocketUpgrade()) {
-    txn_->pauseIngress();
-  };
-  ingressSource_.headers(std::move(msg), false /*eom*/);
-}
+    std::unique_ptr<HTTPMessage> msg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPTransactionAdaptorSource::onBody(
-    std::unique_ptr<folly::IOBuf> chain) noexcept {
-  windowState_ = ingressSource_.body(std::move(chain), false /*eom*/);
-  if (windowState_ == HTTPStreamSource::FlowControlState::CLOSED &&
-      hasTransaction()) {
-    txn_->pauseIngress();
-  }
-}
+    std::unique_ptr<folly::IOBuf> chain) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPTransactionAdaptorSource::onTrailers(
-    std::unique_ptr<HTTPHeaders> trailers) noexcept {
-  ingressSource_.trailers(std::move(trailers));
-}
+    std::unique_ptr<HTTPHeaders> trailers) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPTransactionAdaptorSource::onEOM() noexcept {
-  ingressSource_.eom();
-}
+void HTTPTransactionAdaptorSource::onEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPTransactionAdaptorSource::onUpgrade(
-    UpgradeProtocol /* protocol */) noexcept {
-  // no-op
-}
+    UpgradeProtocol /* protocol */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPTransactionAdaptorSource::onError(
-    const HTTPException& error) noexcept {
-  ingressSource_.abort(HTTPException2HTTPErrorCode(error));
-  txn_->sendAbort();
-  requestCancellation();
-}
+    const HTTPException& error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPTransactionAdaptorSource::onEgressPaused() noexcept {
-  egressResumed_.reset();
-}
+void HTTPTransactionAdaptorSource::onEgressPaused() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPTransactionAdaptorSource::onEgressResumed() noexcept {
-  egressResumed_.signal();
-}
+void HTTPTransactionAdaptorSource::onEgressResumed() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPTransactionAdaptorSource::windowOpen(HTTPCodec::StreamID /*id*/) {
-  windowState_ = HTTPStreamSource::FlowControlState::OPEN;
-  if (hasTransaction()) {
-    txn_->resumeIngress();
-  }
-}
+void HTTPTransactionAdaptorSource::windowOpen(HTTPCodec::StreamID /*id*/) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPTransactionAdaptorSource::sourceComplete(
-    HTTPCodec::StreamID /*id*/, folly::Optional<HTTPError> /*error*/) {
-  gate_.set(Event::IngressComplete);
-}
+    HTTPCodec::StreamID /*id*/, folly::Optional<HTTPError> /*error*/) { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPTransactionAdaptorSource::hasTransaction() const {
-  return txn_;
-}
+bool HTTPTransactionAdaptorSource::hasTransaction() const { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPTransactionAdaptorSource::startEgressLoop() {
-  co_withExecutor(
-      evb_,
-      folly::coro::co_withCancellation(cancelSource_.getToken(), egressLoop()))
-      .start();
-}
+void HTTPTransactionAdaptorSource::startEgressLoop() { __builtin_trap() /* STUB: not implemented */; }
 
-folly::coro::Task<void> HTTPTransactionAdaptorSource::egressLoop() {
+folly::coro::Task<void> HTTPTransactionAdaptorSource::egressLoop() { __builtin_trap() /* STUB: not implemented */; }
 
-  // Ensure egress source is still available before we start reading.
-  co_await folly::coro::co_safe_point;
-
-  HTTPSourceReader reader(std::move(egressSource_));
-  reader
-      .preReadAsync([&]() -> folly::coro::Task<bool> {
-        co_await egressResumed_.wait();
-        co_return HTTPSourceReader::Continue;
-      })
-      .onHeaders([&, token = cancelSource_.getToken()](
-                     std::unique_ptr<HTTPMessage> msg,
-                     auto /* isFinal */,
-                     bool eom) -> bool {
-        if (token.isCancellationRequested()) {
-          return HTTPSourceReader::Cancel;
-        }
-        txn_->sendHeadersWithOptionalEOM(*msg, eom);
-        // Resume ingress if it was previously paused (e.g. for WebSocket
-        // upgrade).
-        const bool resumeIngress =
-            !token.isCancellationRequested() &&
-            windowState_ == HTTPStreamSource::FlowControlState::OPEN;
-        if (resumeIngress) {
-          txn_->resumeIngress();
-        }
-        return HTTPSourceReader::Continue;
-      })
-      .onBody([&, token = cancelSource_.getToken()](BufQueue body,
-                                                    bool eom) -> bool {
-        if (token.isCancellationRequested()) {
-          return HTTPSourceReader::Cancel;
-        }
-        if (!body.empty()) {
-          txn_->sendBody(body.move());
-        }
-        if (eom) {
-          txn_->sendEOM();
-        }
-        return HTTPSourceReader::Continue;
-      })
-      .onTrailers([&, token = cancelSource_.getToken()](
-                      std::unique_ptr<HTTPHeaders> trailers) {
-        if (token.isCancellationRequested()) {
-          return;
-        }
-        txn_->sendTrailers(*trailers);
-      })
-      .onError([&, token = cancelSource_.getToken()](
-                   HTTPSourceReader::ErrorContext /* ctx */,
-                   const HTTPError& error) {
-        if (token.isCancellationRequested()) {
-          return;
-        }
-
-        XLOG_EVERY_MS(ERR, 10000)
-            << "Error while handling transaction" << error.describe();
-        txn_->sendAbort();
-      });
-
-  co_await reader.read();
-}
-
-void HTTPTransactionAdaptorSource::requestCancellation() {
-  cancelSource_.requestCancellation();
-}
+void HTTPTransactionAdaptorSource::requestCancellation() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

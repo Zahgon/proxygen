@@ -16,220 +16,68 @@
 namespace proxygen {
 
 RequestHandlerAdaptor::RequestHandlerAdaptor(RequestHandler* requestHandler)
-    : ResponseHandler(requestHandler) {
-}
+    : ResponseHandler(requestHandler) { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::setTransaction(HTTPTransaction* txn) noexcept {
-  txn_ = txn;
+void RequestHandlerAdaptor::setTransaction(HTTPTransaction* txn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  // We become that transparent layer
-  upstream_->setResponseHandler(this);
-}
-
-void RequestHandlerAdaptor::detachTransaction() noexcept {
-  if (upstream_) {
-    auto upstream = upstream_;
-    upstream_ = nullptr;
-    upstream->requestComplete();
-  }
-
-  // Otherwise we would have got some error call back and invoked onError
-  // on RequestHandler
-  delete this;
-}
+void RequestHandlerAdaptor::detachTransaction() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 constexpr folly::StringPiece k100Continue{"100-continue"};
 } // namespace
 
 void RequestHandlerAdaptor::onHeadersComplete(
-    std::unique_ptr<HTTPMessage> msg) noexcept {
-  if (!upstream_) {
-    return;
-  }
-  if (msg->getHeaders().exists(HTTP_HEADER_EXPECT) &&
-      !upstream_->canHandleExpect()) {
-    auto expectation = msg->getHeaders().getSingleOrEmpty(HTTP_HEADER_EXPECT);
-    if (!k100Continue.equals(expectation, folly::AsciiCaseInsensitive())) {
-      setError(kErrorUnsupportedExpectation);
+    std::unique_ptr<HTTPMessage> msg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      ResponseBuilder(this)
-          .status(417, "Expectation Failed")
-          .closeConnection()
-          .sendWithEOM();
-    } else {
-      ResponseBuilder(this).status(100, "Continue").send();
-    }
-  }
+void RequestHandlerAdaptor::onBody(std::unique_ptr<folly::IOBuf> c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  if (upstream_) {
-    upstream_->onRequest(std::move(msg));
-  }
-}
+void RequestHandlerAdaptor::onChunkHeader(size_t /*length*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::onBody(std::unique_ptr<folly::IOBuf> c) noexcept {
-  if (!upstream_) {
-    return;
-  }
-  upstream_->onBody(std::move(c));
-}
-
-void RequestHandlerAdaptor::onChunkHeader(size_t /*length*/) noexcept {
-}
-
-void RequestHandlerAdaptor::onChunkComplete() noexcept {
-}
+void RequestHandlerAdaptor::onChunkComplete() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void RequestHandlerAdaptor::onTrailers(
-    std::unique_ptr<HTTPHeaders> /*trailers*/) noexcept {
-  // XXX: Support trailers
-}
+    std::unique_ptr<HTTPHeaders> /*trailers*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::onEOM() noexcept {
-  if (!upstream_) {
-    return;
-  }
-  upstream_->onEOM();
-}
+void RequestHandlerAdaptor::onEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::onUpgrade(UpgradeProtocol protocol) noexcept {
-  if (!upstream_) {
-    return;
-  }
-  upstream_->onUpgrade(protocol);
-}
+void RequestHandlerAdaptor::onUpgrade(UpgradeProtocol protocol) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::onError(const HTTPException& error) noexcept {
-  if (!upstream_) {
-    return;
-  }
+void RequestHandlerAdaptor::onError(const HTTPException& error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  if (error.getProxygenError() == kErrorTimeout) {
-    setError(kErrorTimeout);
+void RequestHandlerAdaptor::onGoaway(ErrorCode code) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!txn_->canSendHeaders()) {
-      sendAbort(folly::none);
-    } else {
-      ResponseBuilder(this)
-          .status(408, "Request Timeout")
-          .closeConnection()
-          .sendWithEOM();
-    }
-  } else if (error.getDirection() == HTTPException::Direction::INGRESS) {
-    setError(kErrorRead);
+void RequestHandlerAdaptor::onEgressPaused() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!txn_->canSendHeaders()) {
-      sendAbort(folly::none);
-    } else {
-      ResponseBuilder(this)
-          .status(400, "Bad Request")
-          .closeConnection()
-          .sendWithEOM();
-    }
+void RequestHandlerAdaptor::onEgressResumed() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  } else {
-    setError(error.hasProxygenError() ? error.getProxygenError() : kErrorWrite);
-  }
+void RequestHandlerAdaptor::sendHeaders(HTTPMessage& msg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  // Wait for detachTransaction to clean up
-}
+void RequestHandlerAdaptor::sendChunkHeader(size_t len) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::onGoaway(ErrorCode code) noexcept {
-  if (!upstream_) {
-    return;
-  }
-  upstream_->onGoaway(code);
-}
+void RequestHandlerAdaptor::sendBody(std::unique_ptr<folly::IOBuf> b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::onEgressPaused() noexcept {
-  if (!upstream_) {
-    return;
-  }
-  upstream_->onEgressPaused();
-}
+void RequestHandlerAdaptor::sendChunkTerminator() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::onEgressResumed() noexcept {
-  if (!upstream_) {
-    return;
-  }
-  upstream_->onEgressResumed();
-}
-
-void RequestHandlerAdaptor::sendHeaders(HTTPMessage& msg) noexcept {
-  txn_->sendHeaders(msg);
-}
-
-void RequestHandlerAdaptor::sendChunkHeader(size_t len) noexcept {
-  txn_->sendChunkHeader(len);
-}
-
-void RequestHandlerAdaptor::sendBody(std::unique_ptr<folly::IOBuf> b) noexcept {
-  txn_->sendBody(std::move(b));
-}
-
-void RequestHandlerAdaptor::sendChunkTerminator() noexcept {
-  txn_->sendChunkTerminator();
-}
-
-void RequestHandlerAdaptor::sendEOM() noexcept {
-  txn_->sendEOM();
-}
+void RequestHandlerAdaptor::sendEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void RequestHandlerAdaptor::sendAbort(
-    folly::Optional<ErrorCode> errorCode) noexcept {
-  if (errorCode.has_value()) {
-    txn_->sendAbort(errorCode.value());
-  } else {
-    txn_->sendAbort();
-  }
-}
+    folly::Optional<ErrorCode> errorCode) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::refreshTimeout() noexcept {
-  txn_->refreshTimeout();
-}
+void RequestHandlerAdaptor::refreshTimeout() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::pauseIngress() noexcept {
-  txn_->pauseIngress();
-}
+void RequestHandlerAdaptor::pauseIngress() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::resumeIngress() noexcept {
-  txn_->resumeIngress();
-}
+void RequestHandlerAdaptor::resumeIngress() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Expected<ResponseHandler*, ProxygenError>
-RequestHandlerAdaptor::newPushedResponse(PushHandler* pushHandler) noexcept {
-  ProxygenError error = kErrorUnknown;
-  auto pushTxn = txn_->newPushedTransaction(pushHandler->getHandler(), &error);
-  if (!pushTxn) {
-    // Codec doesn't support push
-    VLOG(4) << "Failed to create newPushedResponse: "
-            << static_cast<uint8_t>(error) << " " << getErrorString(error);
-    return folly::makeUnexpected(error);
-  }
-  auto pushHandlerAdaptor = new RequestHandlerAdaptor(pushHandler);
-  if (!pushHandlerAdaptor) {
-    VLOG(4) << "Failed to create RequestHandlerAdaptor!";
-    return folly::makeUnexpected(kErrorUnknown);
-  }
-  pushHandlerAdaptor->setTransaction(pushTxn);
-  return pushHandlerAdaptor;
-}
+RequestHandlerAdaptor::newPushedResponse(PushHandler* pushHandler) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 const wangle::TransportInfo& RequestHandlerAdaptor::getSetupTransportInfo()
-    const noexcept {
-  return txn_->getSetupTransportInfo();
-}
+    const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void RequestHandlerAdaptor::getCurrentTransportInfo(
-    wangle::TransportInfo* tinfo) const {
-  txn_->getCurrentTransportInfo(tinfo);
-}
+    wangle::TransportInfo* tinfo) const { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestHandlerAdaptor::setError(ProxygenError err) noexcept {
-  err_ = err;
-  auto upstream = upstream_;
-  upstream_ = nullptr;
-  upstream->onError(err);
-}
+void RequestHandlerAdaptor::setError(ProxygenError err) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

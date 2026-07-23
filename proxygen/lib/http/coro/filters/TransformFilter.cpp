@@ -15,29 +15,12 @@ TransformFilter::TransformFilter(HTTPSource* source,
                                  TransformFilter::BodyTransformFn bodyHook)
     : HTTPSourceFilter(source),
       headerHook_(std::move(headerHook)),
-      bodyHook_(std::move(bodyHook)) {
-}
+      bodyHook_(std::move(bodyHook)) { __builtin_trap() /* STUB: not implemented */; }
 
 using HTTPHeaderEventTask = folly::coro::Task<HTTPHeaderEvent>;
-HTTPHeaderEventTask TransformFilter::readHeaderEvent() {
-  auto headerEvent =
-      co_await co_awaitTry(readHeaderEventImpl(/*deleteOnDone=*/false));
-  auto guard = folly::makeGuard(lifetime(headerEvent));
-  if (headerHook_) {
-    co_return headerHook_(std::move(headerEvent));
-  }
-  co_return headerEvent;
-}
+HTTPHeaderEventTask TransformFilter::readHeaderEvent() { __builtin_trap() /* STUB: not implemented */; }
 
 using HTTPBodyEventTask = folly::coro::Task<HTTPBodyEvent>;
-HTTPBodyEventTask TransformFilter::readBodyEvent(uint32_t max) {
-  auto bodyEvent =
-      co_await co_awaitTry(readBodyEventImpl(max, /*deleteOnDone=*/false));
-  auto guard = folly::makeGuard(lifetime(bodyEvent));
-  if (bodyHook_) {
-    co_return bodyHook_(std::move(bodyEvent));
-  }
-  co_return bodyEvent;
-}
+HTTPBodyEventTask TransformFilter::readBodyEvent(uint32_t max) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

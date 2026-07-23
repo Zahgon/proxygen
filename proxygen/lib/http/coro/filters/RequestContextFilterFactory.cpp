@@ -16,20 +16,11 @@ class RequestContextFilter : public HTTPSourceFilter {
  public:
   explicit RequestContextFilter(
       std::shared_ptr<folly::RequestContext> context) noexcept
-      : context_{std::move(context)} {
-  }
+      : context_{std::move(context)} { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<HTTPHeaderEvent> readHeaderEvent() override {
-    folly::RequestContextScopeGuard guard{context_};
-    co_return co_await folly::coro::co_nothrow(
-        HTTPSourceFilter::readHeaderEvent());
-  }
+  folly::coro::Task<HTTPHeaderEvent> readHeaderEvent() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<HTTPBodyEvent> readBodyEvent(uint32_t max) override {
-    folly::RequestContextScopeGuard guard{context_};
-    co_return co_await folly::coro::co_nothrow(
-        HTTPSourceFilter::readBodyEvent(max));
-  }
+  folly::coro::Task<HTTPBodyEvent> readBodyEvent(uint32_t max) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const std::shared_ptr<folly::RequestContext> context_;
@@ -38,16 +29,6 @@ class RequestContextFilter : public HTTPSourceFilter {
 } // namespace
 
 std::pair<HTTPSourceFilter*, HTTPSourceFilter*>
-RequestContextFilterFactory::makeFilters() {
-  folly::RequestContextScopeGuard guard;
-  auto context = folly::RequestContext::saveContext();
-  auto requestFilter =
-      std::make_unique<RequestContextFilter>(std::as_const(context));
-  requestFilter->setHeapAllocated();
-  auto responseFilter =
-      std::make_unique<RequestContextFilter>(std::move(context));
-  responseFilter->setHeapAllocated();
-  return {requestFilter.release(), responseFilter.release()};
-}
+RequestContextFilterFactory::makeFilters() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

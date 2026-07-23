@@ -48,30 +48,7 @@ namespace {
 
 folly::SocketAddress resolveAddress(const std::string& host,
                                     uint16_t port,
-                                    bool ipv4Only) {
-  if (ipv4Only) {
-    struct addrinfo hints = {};
-    hints.ai_family = AF_INET;
-    hints.ai_socktype = SOCK_DGRAM;
-    struct addrinfo* res = nullptr;
-    int err = getaddrinfo(host.c_str(), nullptr, &hints, &res);
-    if (err != 0 || res == nullptr) {
-      throw std::runtime_error(
-          folly::to<std::string>("Failed to resolve IPv4 address for '",
-                                 host,
-                                 "': ",
-                                 gai_strerror(err)));
-    }
-    SCOPE_EXIT {
-      freeaddrinfo(res);
-    };
-    folly::SocketAddress addr;
-    addr.setFromSockaddr(res->ai_addr, res->ai_addrlen);
-    addr.setPort(port);
-    return addr;
-  }
-  return {host, port, /* allowNameLookup */ true};
-}
+                                    bool ipv4Only) { __builtin_trap() /* STUB: not implemented */; }
 
 class MasqueInteropClient
     : private folly::AsyncUDPSocket::ReadCallback
@@ -87,110 +64,27 @@ class MasqueInteropClient
       : folly::AsyncTimeout(evb),
         evb_(evb),
         socket_(socket),
-        payloadSize_(payloadSize) {
-  }
+        payloadSize_(payloadSize) { __builtin_trap() /* STUB: not implemented */; }
 
-  void start() {
-    CHECK(evb_->isInEventBaseThread());
-    try {
-      proxyAddress_ = resolveAddress(FLAGS_proxy_host,
-                                     static_cast<uint16_t>(FLAGS_proxy_port),
-                                     FLAGS_ipv4_only);
-      socket_.connect(proxyAddress_);
-    } catch (const std::exception& e) {
-      LOG(ERROR) << "Failed to connect: " << e.what();
-      exitCode_ = 1;
-      return;
-    }
-    socket_.resumeRead(this);
+  void start() { __builtin_trap() /* STUB: not implemented */; }
 
-    // Generate random payload
-    for (size_t i = 0; i < payloadSize_; ++i) {
-      sentPayload_[i] = static_cast<char>(folly::Random::rand32() & 0xff);
-    }
-
-    // Write immediately — H3DatagramAsyncSocket buffers datagrams until the
-    // transport is connected and the upstream HTTP 200 is received.
-    sendPayload();
-  }
-
-  [[nodiscard]] int exitCode() const {
-    return exitCode_;
-  }
+  [[nodiscard]] int exitCode() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void sendPayload() {
-    auto buf = folly::IOBuf::copyBuffer(sentPayload_.data(), payloadSize_);
-    auto hexStr = folly::hexlify(folly::ByteRange(
-        reinterpret_cast<const uint8_t*>(sentPayload_.data()), payloadSize_));
-    LOG(INFO) << "Sending " << payloadSize_ << " bytes: " << hexStr;
-    auto res = socket_.write(proxyAddress_, buf);
-    if (res < 0) {
-      LOG(ERROR) << "Failed to write: errno=" << errno;
-      exitCode_ = 1;
-      evb_->terminateLoopSoon();
-      return;
-    }
-    sent_ = true;
-    // Set timeout for response
-    scheduleTimeout(5000);
-  }
+  void sendPayload() { __builtin_trap() /* STUB: not implemented */; }
 
-  void timeoutExpired() noexcept override {
-    LOG(ERROR) << "Timeout waiting for echo response";
-    exitCode_ = 1;
-    evb_->terminateLoopSoon();
-  }
+  void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void getReadBuffer(void** buf, size_t* len) noexcept override {
-    *buf = readBuf_.data();
-    *len = kMaxReadBufferSize;
-  }
+  void getReadBuffer(void** buf, size_t* len) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   void onDataAvailable(const folly::SocketAddress& /*client*/,
                        size_t len,
                        bool /*truncated*/,
-                       OnDataAvailableParams) noexcept override {
-    try {
-      cancelTimeout();
-      auto hexStr = folly::hexlify(folly::ByteRange(
-          reinterpret_cast<const uint8_t*>(readBuf_.data()), len));
-      LOG(INFO) << "Received " << len << " bytes: " << hexStr;
+                       OnDataAvailableParams) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-      if (len == payloadSize_ &&
-          memcmp(readBuf_.data(), sentPayload_.data(), payloadSize_) == 0) {
-        LOG(INFO) << "Echo payload verified - exact match";
-        exitCode_ = 0;
-        verified_ = true;
-      } else {
-        LOG(ERROR) << "Echo payload MISMATCH!";
-        exitCode_ = 1;
-      }
-      evb_->terminateLoopSoon();
-    } catch (const std::exception& e) {
-      LOG(ERROR) << "Exception in onDataAvailable: " << e.what();
-      exitCode_ = 1;
-      evb_->terminateLoopSoon();
-    }
-  }
+  void onReadError(const folly::AsyncSocketException& ex) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void onReadError(const folly::AsyncSocketException& ex) noexcept override {
-    cancelTimeout();
-    LOG(ERROR) << "Read error: " << ex.what();
-    if (!verified_) {
-      exitCode_ = 1;
-    }
-    evb_->terminateLoopSoon();
-  }
-
-  void onReadClosed() noexcept override {
-    cancelTimeout();
-    LOG(INFO) << "Read closed";
-    if (!sent_ && !verified_) {
-      exitCode_ = 1;
-    }
-    evb_->terminateLoopSoon();
-  }
+  void onReadClosed() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   folly::EventBase* const evb_{nullptr};
   H3DatagramAsyncSocket& socket_;
@@ -205,99 +99,4 @@ class MasqueInteropClient
 
 } // namespace
 
-int main(int argc, char* argv[]) {
-#if FOLLY_HAVE_LIBGFLAGS
-  folly::gflags::SetCommandLineOptionWithMode(
-      "logtostderr", "1", folly::gflags::SET_FLAGS_DEFAULT);
-#endif
-  const folly::Init init(&argc, &argv, false);
-
-  try {
-    auto payloadSize = static_cast<size_t>(FLAGS_payload_size);
-    CHECK_GT(payloadSize, 0u) << "payload_size must be > 0";
-    CHECK_LE(payloadSize, kMaxPayloadSize)
-        << "payload_size must be <= " << kMaxPayloadSize;
-
-    // Expand the URI template with proxy address for the template itself,
-    // then with target host/port for the actual request
-    std::string expandedTemplate = FLAGS_masque_template;
-    // Replace {proxy_host} and {proxy_port} in the template
-    {
-      auto pos = expandedTemplate.find("{proxy_host}");
-      while (pos != std::string::npos) {
-        expandedTemplate.replace(pos, 12, FLAGS_proxy_host);
-        pos = expandedTemplate.find("{proxy_host}",
-                                    pos + FLAGS_proxy_host.size());
-      }
-    }
-    {
-      auto portStr = folly::to<std::string>(FLAGS_proxy_port);
-      auto pos = expandedTemplate.find("{proxy_port}");
-      while (pos != std::string::npos) {
-        expandedTemplate.replace(pos, 12, portStr);
-        pos = expandedTemplate.find("{proxy_port}", pos + portStr.size());
-      }
-    }
-
-    auto target =
-        expandConnectUDPTemplate(expandedTemplate,
-                                 FLAGS_target_host,
-                                 static_cast<uint16_t>(FLAGS_target_port));
-
-    LOG(INFO) << "Extended CONNECT: :protocol=connect-udp"
-              << ", :scheme=" << target.scheme
-              << ", :authority=" << target.authority
-              << ", :path=" << target.path;
-
-    EventBase evb;
-
-    H3DatagramAsyncSocket::Options options;
-    options.mode_ = H3DatagramAsyncSocket::Mode::CLIENT;
-    options.txnTimeout_ = std::chrono::milliseconds(10000);
-    options.connectTimeout_ = std::chrono::milliseconds(3000);
-    options.maxDatagramSize_ = kMaxReadBufferSize;
-    options.hostname_ = FLAGS_proxy_host;
-
-    options.httpRequest_ = std::make_unique<HTTPMessage>();
-    options.httpRequest_->setMethod(HTTPMethod::CONNECT);
-    options.httpRequest_->setUpgradeProtocol("connect-udp");
-    options.httpRequest_->setSecure(true);
-    options.httpRequest_->setURL(target.path);
-    options.httpRequest_->getHeaders().set(HTTP_HEADER_HOST, target.authority);
-    options.httpRequest_->getHeaders().set("Capsule-Protocol", "?1");
-
-    if (!FLAGS_cert.empty() && !FLAGS_key.empty()) {
-      options.certAndKey_ = std::make_pair(FLAGS_cert, FLAGS_key);
-    }
-    options.certVerifier_ =
-        std::make_unique<InsecureVerifierDangerousDoNotUseInProduction>();
-
-    if (!FLAGS_extra_headers.empty()) {
-      std::vector<folly::StringPiece> pairs;
-      folly::split(',', FLAGS_extra_headers, pairs);
-      for (auto& pair : pairs) {
-        auto colon = pair.find(':');
-        if (colon != folly::StringPiece::npos) {
-          auto key = folly::trimWhitespace(pair.subpiece(0, colon));
-          auto val = folly::trimWhitespace(pair.subpiece(colon + 1));
-          options.httpRequest_->getHeaders().set(key.str(), val.str());
-        }
-      }
-    }
-
-    H3DatagramAsyncSocket datagramSocket(&evb, options);
-    MasqueInteropClient client(&evb, datagramSocket, payloadSize);
-    client.start();
-    evb.loop();
-
-    // Clean shutdown: close the socket and drain pending callbacks before
-    // the EventBase destructor runs, to avoid use-after-free on session timers.
-    datagramSocket.close();
-    evb.loop();
-
-    return client.exitCode();
-  } catch (const std::exception& e) {
-    LOG(ERROR) << "Fatal error: " << e.what();
-    return 1;
-  }
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }

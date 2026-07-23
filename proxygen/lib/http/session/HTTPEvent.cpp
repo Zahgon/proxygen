@@ -10,38 +10,6 @@
 
 namespace proxygen {
 
-std::ostream& operator<<(std::ostream& os, HTTPEvent::Type e) {
-  switch (e) {
-    case HTTPEvent::Type::MESSAGE_BEGIN:
-      os << "message_begin";
-      break;
-    case HTTPEvent::Type::HEADERS_COMPLETE:
-      os << "headers_complete";
-      break;
-    case HTTPEvent::Type::BODY:
-      os << "body";
-      break;
-    case HTTPEvent::Type::CHUNK_HEADER:
-      os << "chunk_header";
-      break;
-    case HTTPEvent::Type::CHUNK_COMPLETE:
-      os << "chunk_complete";
-      break;
-    case HTTPEvent::Type::TRAILERS_COMPLETE:
-      os << "trailers_complete";
-      break;
-    case HTTPEvent::Type::MESSAGE_COMPLETE:
-      os << "message_complete";
-      break;
-    case HTTPEvent::Type::UPGRADE:
-      os << "uprade";
-      break;
-    case HTTPEvent::Type::ERROR:
-      os << "error";
-      break;
-  }
-
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, HTTPEvent::Type e) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

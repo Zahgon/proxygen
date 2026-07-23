@@ -19,12 +19,6 @@ HQLoggerHelper::HQLoggerHelper(const std::string& path,
                         pretty,
                         false /* streaming */),
       outputPath_(path),
-      pretty_(pretty) {
-}
+      pretty_(pretty) { __builtin_trap() /* STUB: not implemented */; }
 
-HQLoggerHelper::~HQLoggerHelper() {
-  try {
-    outputLogsToFile(outputPath_, pretty_);
-  } catch (...) {
-  }
-}
+HQLoggerHelper::~HQLoggerHelper() { __builtin_trap() /* STUB: not implemented */; }

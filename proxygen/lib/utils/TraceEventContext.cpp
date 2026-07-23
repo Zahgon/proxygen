@@ -11,14 +11,8 @@
 
 namespace proxygen {
 
-void TraceEventContext::traceEventAvailable(const TraceEvent& event) {
-  for (const auto observer : observers_) {
-    observer->traceEventAvailable(event);
-  }
-}
+void TraceEventContext::traceEventAvailable(const TraceEvent& event) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TraceEventContext::isAllTraceEventNeeded() const {
-  return allTraceEventNeeded_;
-}
+bool TraceEventContext::isAllTraceEventNeeded() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

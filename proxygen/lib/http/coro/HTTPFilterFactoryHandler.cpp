@@ -16,54 +16,9 @@ namespace proxygen::coro {
 folly::coro::Task<HTTPSourceHolder> HTTPFilterFactoryHandler::handleRequest(
     folly::EventBase* evb,
     HTTPSessionContextPtr ctx,
-    HTTPSourceHolder requestSource) {
-  // construct request & response filter chains (in supplied order for request
-  // chain and reverse order for response chain) maintaining the order in which
-  // the filter factories were added
-  proxygen::coro::FilterChain reqChain, resChain;
-  reqChain.setSource(requestSource.release());
-  for (auto& filterFactory : filterFactories_) {
-    auto [reqFilter, resFilter] = filterFactory->makeFilters();
-    if (reqFilter) {
-      reqChain.insertFront(reqFilter);
-    }
-    if (resFilter) {
-      resChain.insertEnd(resFilter);
-    }
-  }
-
-  // hand off request to the next handler
-  CHECK(getNextHandler());
-  auto nextHandlerResult = co_await co_awaitTry(
-      getNextHandler()->handleRequest(evb, std::move(ctx), reqChain.release()));
-
-  if (nextHandlerResult.hasValue() && nextHandlerResult->readable()) {
-    resChain.setSource(nextHandlerResult->release());
-    co_return resChain.release();
-  }
-
-  /**
-   * If either handleRequest yielded an error, or unreadable source (i.e
-   * handleRequest returned nullptr), wrap in ErrorSource to execute response
-   * filters. If the user returned unreadable source, we have to create a 500
-   * status code response source (similar to HTTPCoroSession) here so we can
-   * execute the response filters.
-   */
-  auto* errorSource = nextHandlerResult.hasException()
-                          ? new HTTPErrorSource(getHTTPError(nextHandlerResult),
-                                                /*heapAllocated=*/true)
-                          : getErrorResponse(500);
-  resChain.setSource(errorSource);
-
-  co_return resChain.release();
-}
+    HTTPSourceHolder requestSource) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPFilterFactoryHandler&& HTTPFilterFactoryHandler::addFilterFactory(
-    std::shared_ptr<FilterFactory>&& ff) {
-  if (ff) {
-    filterFactories_.push_back(std::move(ff));
-  }
-  return std::move(*this);
-}
+    std::shared_ptr<FilterFactory>&& ff) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

@@ -28,15 +28,7 @@ HTTPUpstreamSession::HTTPUpstreamSession(
                   nullptr,
                   std::move(codec),
                   tinfo,
-                  infoCallback) {
-  if (sock_) {
-    auto asyncSocket = sock_->getUnderlyingTransport<folly::AsyncSocket>();
-    if (asyncSocket) {
-      asyncSocket->setBufferCallback(this);
-    }
-  }
-  CHECK_EQ(codec_->getTransportDirection(), TransportDirection::UPSTREAM);
-}
+                  infoCallback) { __builtin_trap() /* STUB: not implemented */; }
 
 // uses folly::HHWheelTimer instance which is used on client side & thrift
 HTTPUpstreamSession::HTTPUpstreamSession(
@@ -53,113 +45,29 @@ HTTPUpstreamSession::HTTPUpstreamSession(
                           peerAddr,
                           std::move(codec),
                           tinfo,
-                          infoCallback) {
-}
+                          infoCallback) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPUpstreamSession::~HTTPUpstreamSession() = default;
 
-bool HTTPUpstreamSession::isReplaySafe() const {
-  return sock_ ? sock_->isReplaySafe() : false;
-}
+bool HTTPUpstreamSession::isReplaySafe() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPUpstreamSession::isReusable() const {
-  VLOG(4) << "isReusable: " << *this
-          << ", liveTransactions_=" << liveTransactions_
-          << ", isClosing()=" << isClosing()
-          << ", sock_->connecting()=" << sock_->connecting()
-          << ", codec_->isReusable()=" << codec_->isReusable()
-          << ", codec_->isBusy()=" << codec_->isBusy()
-          << ", numActiveWrites_=" << numActiveWrites_
-          << ", writeTimeout_.isScheduled()=" << writeTimeout_.isScheduled()
-          << ", ingressError_=" << ingressError_
-          << ", hasMoreWrites()=" << hasMoreWrites()
-          << ", codec_->supportsParallelRequests()="
-          << codec_->supportsParallelRequests();
-  return !isClosing() && !sock_->connecting() && codec_->isReusable() &&
-         !codec_->isBusy() && !ingressError_ &&
-         (codec_->supportsParallelRequests() ||
-          (
-              // These conditions only apply to serial codec sessions
-              !hasMoreWrites() && liveTransactions_ == 0 &&
-              !writeTimeout_.isScheduled()));
-}
+bool HTTPUpstreamSession::isReusable() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPUpstreamSession::isClosing() const {
-  VLOG(5) << "isClosing: " << *this << ", sock_->good()=" << sock_->good()
-          << ", draining_=" << draining_
-          << ", readsShutdown()=" << readsShutdown()
-          << ", writesShutdown()=" << writesShutdown()
-          << ", writesDraining_=" << writesDraining_
-          << ", resetAfterDrainingWrites_=" << resetAfterDrainingWrites_;
-  return !sock_->good() || draining_ || readsShutdown() || writesShutdown() ||
-         writesDraining_ || resetAfterDrainingWrites_;
-}
+bool HTTPUpstreamSession::isClosing() const { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPUpstreamSession::startNow() {
-  // startNow in base class CHECKs this session has not started.
-  HTTPSession::startNow();
-}
+void HTTPUpstreamSession::startNow() { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransaction* HTTPUpstreamSession::newTransaction(
-    HTTPTransaction::Handler* handler) {
-  auto txn = newTransactionWithError(handler);
-  return txn.value_or(nullptr);
-}
+    HTTPTransaction::Handler* handler) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Expected<HTTPTransaction*, HTTPUpstreamSession::NewTransactionError>
 HTTPUpstreamSession::newTransactionWithError(
-    HTTPTransaction::Handler* handler) {
-  if (!supportsMoreTransactions()) {
-    // This session doesn't support any more parallel transactions
-    return folly::makeUnexpected<NewTransactionError>(
-        "Number of HTTP outgoing transactions reaches limit in the session");
-  } else if (draining_) {
-    return folly::makeUnexpected<NewTransactionError>("Connection is draining");
-  }
-
-  if (!started_) {
-    startNow();
-  }
-
-  ProxygenError error = kErrorNone;
-  auto txn = createTransaction(codec_->createStream(),
-                               HTTPCodec::NoStream,
-                               http2::DefaultPriority,
-                               &error);
-
-  if (!txn) {
-    switch (error) {
-      case ProxygenError::kErrorBadSocket:
-        return folly::makeUnexpected<NewTransactionError>(
-            "Socket connection is closing");
-      case ProxygenError::kErrorDuplicatedStreamId:
-        return folly::makeUnexpected<NewTransactionError>(
-            "HTTP Stream ID already exists");
-      default:
-        return folly::makeUnexpected<NewTransactionError>(
-            "Unknown error when creating HTTP transaction");
-    }
-  }
-
-  DestructorGuard dg(this);
-  txn->setHandler(CHECK_NOTNULL(handler));
-  return txn;
-}
+    HTTPTransaction::Handler* handler) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransaction::Handler* HTTPUpstreamSession::getTransactionTimeoutHandler(
-    HTTPTransaction* /*txn*/) {
-  // No special handler for upstream requests that time out
-  return nullptr;
-}
+    HTTPTransaction* /*txn*/) { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPUpstreamSession::allTransactionsStarted() const {
-  for (const auto& txn : transactions_) {
-    if (!txn.second.isPushed() && !txn.second.isEgressStarted()) {
-      return false;
-    }
-  }
-  return true;
-}
+bool HTTPUpstreamSession::allTransactionsStarted() const { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPUpstreamSession::attachThreadLocals(
     folly::EventBase* eventBase,
@@ -168,67 +76,13 @@ void HTTPUpstreamSession::attachThreadLocals(
     HTTPSessionStats* stats,
     FilterIteratorFn fn,
     HeaderCodec::Stats* headerCodecStats,
-    HTTPSessionController* controller) {
-  txnEgressQueue_.attachThreadLocals(wheelTimer);
-  if (rateLimitFilter_) {
-    rateLimitFilter_->attachThreadLocals(&eventBase->timer());
-  }
-  wheelTimer_ = wheelTimer;
-  setController(controller);
-  setSessionStats(stats);
-  if (sock_) {
-    sock_->attachEventBase(eventBase);
-    maybeAttachSSLContext(sslContext);
-  }
-  codec_.foreach (fn);
-  codec_->setHeaderCodecStats(headerCodecStats);
-  resumeReadsImpl();
-  rescheduleLoopCallbacks();
-}
+    HTTPSessionController* controller) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPUpstreamSession::maybeAttachSSLContext(
-    std::shared_ptr<const folly::SSLContext> sslContext) const {
-#ifndef NO_ASYNCSSLSOCKET
-  auto sslSocket = sock_->getUnderlyingTransport<folly::AsyncSSLSocket>();
-  if (sslSocket && sslContext) {
-    sslSocket->attachSSLContext(sslContext);
-  }
-#endif
-}
+    std::shared_ptr<const folly::SSLContext> sslContext) const { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPUpstreamSession::detachThreadLocals(bool detachSSLContext) {
-  CHECK(transactions_.empty());
-  cancelLoopCallbacks();
-  cancelSlowConsumerTimer();
-  pauseReadsImpl();
-  if (sock_) {
-    if (detachSSLContext) {
-      maybeDetachSSLContext();
-    }
-    sock_->detachEventBase();
-  }
-  txnEgressQueue_.detachThreadLocals();
-  if (rateLimitFilter_) {
-    rateLimitFilter_->detachThreadLocals();
-  }
-  setController(nullptr);
-  setSessionStats(nullptr);
-  // The codec filters *shouldn't* be accessible while the socket is detached,
-  // I hope
-  codec_->setHeaderCodecStats(nullptr);
-  auto cm = getConnectionManager();
-  if (cm) {
-    cm->removeConnection(this);
-  }
-}
+void HTTPUpstreamSession::detachThreadLocals(bool detachSSLContext) { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPUpstreamSession::maybeDetachSSLContext() const {
-#ifndef NO_ASYNCSSLSOCKET
-  auto sslSocket = sock_->getUnderlyingTransport<folly::AsyncSSLSocket>();
-  if (sslSocket) {
-    sslSocket->detachSSLContext();
-  }
-#endif
-}
+void HTTPUpstreamSession::maybeDetachSSLContext() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

@@ -18,25 +18,11 @@ HTTPSessionActivityTracker::HTTPSessionActivityTracker(
     size_t egressThreshold)
     : managedConnection_(managedConnection),
       ingressThreshold_(ingressThreshold),
-      egressThreshold_(egressThreshold) {
-}
+      egressThreshold_(egressThreshold) { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPSessionActivityTracker::reportActivity() {
-  if (managedConnection_->getConnectionManager()) {
-    managedConnection_->getConnectionManager()->reportActivity(
-        *managedConnection_);
-  }
-}
+void HTTPSessionActivityTracker::reportActivity() { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPSessionActivityTracker::onIngressBody(size_t bytes) {
-  ingressSize_ += bytes;
-  if (ingressSize_ >= ingressThreshold_) {
-    ingressSize_ = ingressSize_ % ingressThreshold_;
-    reportActivity();
-    return true;
-  }
-  return false;
-}
+bool HTTPSessionActivityTracker::onIngressBody(size_t bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 // Note that the provided offset could be either session offset, by HTTPSession,
 // or stream offset, by HQSession. To support both cases, we keep track
@@ -46,25 +32,6 @@ void HTTPSessionActivityTracker::addTrackedEgressByteEvent(
     const size_t offset,
     const size_t bodyLen,
     ByteEventTracker* byteEventTracker,
-    HTTPTransaction* txn) {
-  SCOPE_EXIT {
-    sessionBodyOffset_ += bodyLen;
-  };
-  if (!byteEventTracker || !txn ||
-      sessionBodyOffset_ / egressThreshold_ ==
-          (sessionBodyOffset_ + bodyLen) / egressThreshold_) {
-    return;
-  }
-  auto lastTrackedEgressByteEvent =
-      (sessionBodyOffset_ / egressThreshold_) * egressThreshold_;
-  auto reportActivityCb = [this](ByteEvent&) { reportActivity(); };
-  // Note that a single we might need to add multiple tracking events
-  while (sessionBodyOffset_ + bodyLen >=
-         lastTrackedEgressByteEvent + egressThreshold_) {
-    lastTrackedEgressByteEvent += egressThreshold_;
-    auto trackOffset = offset + lastTrackedEgressByteEvent - sessionBodyOffset_;
-    byteEventTracker->addTrackedByteEvent(txn, trackOffset, reportActivityCb);
-  }
-}
+    HTTPTransaction* txn) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

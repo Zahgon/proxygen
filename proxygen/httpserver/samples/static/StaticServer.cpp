@@ -38,51 +38,13 @@ namespace {
 
 class StaticHandlerFactory : public RequestHandlerFactory {
  public:
-  void onServerStart(folly::EventBase* /*evb*/) noexcept override {
-  }
+  void onServerStart(folly::EventBase* /*evb*/) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void onServerStop() noexcept override {
-  }
+  void onServerStop() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  RequestHandler* onRequest(RequestHandler*, HTTPMessage*) noexcept override {
-    return new StaticHandler;
-  }
+  RequestHandler* onRequest(RequestHandler*, HTTPMessage*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace
 
-int main(int argc, char* argv[]) {
-  auto _ = folly::Init(&argc, &argv, true);
-
-  std::vector<HTTPServer::IPConfig> IPs = {
-      {SocketAddress(FLAGS_ip, FLAGS_http_port, true), Protocol::HTTP},
-      {SocketAddress(FLAGS_ip, FLAGS_h2_port, true), Protocol::HTTP2},
-  };
-
-  if (FLAGS_threads <= 0) {
-    FLAGS_threads = folly::available_concurrency();
-    CHECK_GT(FLAGS_threads, 0);
-  }
-
-  HTTPServerOptions options;
-  options.threads = static_cast<size_t>(FLAGS_threads);
-  options.idleTimeout = std::chrono::milliseconds(60000);
-  options.shutdownOn = {SIGINT, SIGTERM};
-  options.enableContentCompression = false;
-  options.handlerFactories =
-      RequestHandlerChain().addThen<StaticHandlerFactory>().build();
-
-  auto diskIOThreadPool = std::make_shared<folly::CPUThreadPoolExecutor>(
-      FLAGS_threads,
-      std::make_shared<folly::NamedThreadFactory>("StaticDiskIOThread"));
-  folly::setUnsafeMutableGlobalCPUExecutor(diskIOThreadPool);
-
-  HTTPServer server(std::move(options));
-  server.bind(IPs);
-
-  // Start HTTPServer mainloop in a separate thread
-  std::thread t([&]() { server.start(); });
-
-  t.join();
-  return 0;
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }

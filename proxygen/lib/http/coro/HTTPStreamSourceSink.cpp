@@ -20,69 +20,42 @@ class NoopTxnHandler : public HTTPTransactionHandler {
  public:
   explicit NoopTxnHandler() = default;
   ~NoopTxnHandler() override = default;
-  void setTransaction(HTTPTransaction*) noexcept override {
-  }
-  void detachTransaction() noexcept override {
-  }
-  void onHeadersComplete(std::unique_ptr<HTTPMessage>) noexcept override {
-  }
-  void onBody(std::unique_ptr<folly::IOBuf>) noexcept override {
-  }
-  void onChunkHeader(size_t) noexcept override {
-  }
-  void onChunkComplete() noexcept override {
-  }
-  void onTrailers(std::unique_ptr<HTTPHeaders>) noexcept override {
-  }
-  void onEOM() noexcept override {
-  }
-  void onUpgrade(UpgradeProtocol) noexcept override {
-  }
-  void onError(const HTTPException&) noexcept override {
-  }
-  void onInvariantViolation(const HTTPException&) noexcept override {
-  }
-  void onEgressPaused() noexcept override {
-  }
-  void onEgressResumed() noexcept override {
-  }
-  void onPushedTransaction(HTTPTransaction*) noexcept override {
-  }
-  void onGoaway(ErrorCode) noexcept override {
-  }
-  void onDatagram(std::unique_ptr<folly::IOBuf>) noexcept override {
-  }
+  void setTransaction(HTTPTransaction*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void detachTransaction() noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onHeadersComplete(std::unique_ptr<HTTPMessage>) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onBody(std::unique_ptr<folly::IOBuf>) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onChunkHeader(size_t) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onChunkComplete() noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onTrailers(std::unique_ptr<HTTPHeaders>) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onEOM() noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onUpgrade(UpgradeProtocol) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onError(const HTTPException&) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onInvariantViolation(const HTTPException&) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onEgressPaused() noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onEgressResumed() noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onPushedTransaction(HTTPTransaction*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onGoaway(ErrorCode) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onDatagram(std::unique_ptr<folly::IOBuf>) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   void onWebTransportBidiStream(
-      HTTPCodec::StreamID, WebTransport::BidiStreamHandle) noexcept override {
-  }
+      HTTPCodec::StreamID, WebTransport::BidiStreamHandle) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   void onWebTransportUniStream(
-      HTTPCodec::StreamID, WebTransport::StreamReadHandle*) noexcept override {
-  }
-  void onWebTransportSessionClose(folly::Optional<uint32_t>) noexcept override {
-  }
+      HTTPCodec::StreamID, WebTransport::StreamReadHandle*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onWebTransportSessionClose(folly::Optional<uint32_t>) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 NoopTxnHandler kNoopTxnHandler{};
 
 // helper source to defer eom; simply yields eom from ::readBodyEvent
 class EomHttpSource : public HTTPSource {
-  folly::coro::Task<HTTPHeaderEvent> readHeaderEvent() override {
-    folly::assume_unreachable();
-  }
+  folly::coro::Task<HTTPHeaderEvent> readHeaderEvent() override { __builtin_trap() /* STUB: not implemented */; }
   folly::coro::Task<HTTPBodyEvent> readBodyEvent(
-      uint32_t max = std::numeric_limits<uint32_t>::max()) override {
-    co_return HTTPBodyEvent{/*body=*/nullptr, /*inEOM=*/true};
-  }
-  void stopReading(folly::Optional<const HTTPErrorCode>) noexcept override {
-  }
+      uint32_t max = std::numeric_limits<uint32_t>::max()) override { __builtin_trap() /* STUB: not implemented */; }
+  void stopReading(folly::Optional<const HTTPErrorCode>) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 inline void handleIngressException(
     HTTPTransactionHandler* handler,
-    const folly::exception_wrapper& ex) noexcept {
-  auto* httpError = CHECK_NOTNULL(ex.get_exception<HTTPError>());
-  handler->onError(HTTPErrorToHTTPException(*httpError));
-}
+    const folly::exception_wrapper& ex) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Bespoke InlineExecutor necessary since folly::InlineExecutor trips an
@@ -100,9 +73,7 @@ inline void handleIngressException(
  * inline.
  */
 class InlineExecutor : public folly::Executor {
-  void add(folly::Func f) override {
-    f();
-  }
+  void add(folly::Func f) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct InlineAwaitable {
@@ -110,19 +81,14 @@ struct InlineAwaitable {
       folly::coro::TaskWithExecutor<TimedBaton::Status>;
 
   friend folly::coro::ViaIfAsyncAwaitable<WaitForIngressUnpaused> co_viaIfAsync(
-      folly::Executor::KeepAlive<>, InlineAwaitable&& me) noexcept {
-    return folly::coro::co_viaIfAsync(me.task.executor(), std::move(me.task));
-  }
+      folly::Executor::KeepAlive<>, InlineAwaitable&& me) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   static InlineAwaitable make(folly::coro::Task<TimedBaton::Status>&& task,
-                              InlineExecutor& exec) {
-    return InlineAwaitable{co_withExecutor(&exec, std::move(task))};
-  }
+                              InlineExecutor& exec) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   explicit InlineAwaitable(WaitForIngressUnpaused&& taskIn) noexcept
-      : task(std::move(taskIn)) {
-  }
+      : task(std::move(taskIn)) { __builtin_trap() /* STUB: not implemented */; }
 
   WaitForIngressUnpaused task;
 };
@@ -137,168 +103,26 @@ HTTPStreamSourceUpstreamSink::HTTPStreamSourceUpstreamSink(
     HTTPTransactionHandler* handler)
     : sessionCtx_(std::move(sessionCtx)),
       egressSource_(handlerEvb, folly::none, this),
-      handler_(handler) {
-  ingressResumed_.signal();
-  gate_.then([this] {
-    auto self = std::move(self_);
-    handler_->detachTransaction();
-  });
-}
+      handler_(handler) { __builtin_trap() /* STUB: not implemented */; }
 
-HTTPStreamSourceUpstreamSink::~HTTPStreamSourceUpstreamSink() {
-  egressSource_.setCallback(nullptr);
-  cancellationSource_.requestCancellation();
-}
+HTTPStreamSourceUpstreamSink::~HTTPStreamSourceUpstreamSink() { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPStreamSourceUpstreamSink::detachAndAbortIfIncomplete(
-    std::unique_ptr<HTTPSink> self) {
-  CHECK_EQ(self.get(), this);
-  self_ = std::move(self);
-  handler_ = &kNoopTxnHandler;
-  sendAbort();
-}
+    std::unique_ptr<HTTPSink> self) { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPStreamSourceUpstreamSink::sendAbort() {
-  XLOG(DBG6) << __func__;
-  egressSource_.abort(HTTPErrorCode::CANCEL);
-  cancellationSource_.requestCancellation();
-}
+void HTTPStreamSourceUpstreamSink::sendAbort() { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPStreamSourceUpstreamSink::sendHeadersWithOptionalEOM(
-    const HTTPMessage& headers, bool eom) {
-  egressHeaders_ = {.msg = &headers, .eom = eom};
-  // the session will only invoke ::readBodyEvent on egressSource_
-  egressSource_.validateHeadersAndSkip(*egressHeaders_.msg, egressHeaders_.eom);
-}
+    const HTTPMessage& headers, bool eom) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPStreamSourceUpstreamSink::sendBody(
-    std::unique_ptr<folly::IOBuf> body) {
-  using FcState = HTTPStreamSource::FlowControlState;
-  windowState_ = egressSource_.body(std::move(body), /*padding=*/0, false);
-  if (windowState_ == FcState::CLOSED) {
-    handler_->onEgressPaused();
-  }
-}
+    std::unique_ptr<folly::IOBuf> body) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<void> HTTPStreamSourceUpstreamSink::transact(
     HTTPCoroSession* upstreamSession,
-    HTTPCoroSession::RequestReservation reservation) {
-  /**
-   * I hate this... proxy bailed req after ::transact() by sending direct resp
-   * TODO(@damlaj): make ::transact private and invoke interally from
-   * ::sendHeaders
-   */
-  if (egressHeaders_.msg == nullptr) {
-    gate_.set(Event::IngressComplete);
-    sourceComplete(/*id=*/HTTPCodec::MaxStreamID, folly::none);
-    co_return;
-  }
-  auto responseSource = upstreamSession->sendRequest(
-      std::move(reservation),
-      *egressHeaders_.msg,
-      egressHeaders_.eom ? nullptr : &egressSource_);
-  if (egressHeaders_.eom) {
-    sourceComplete(/*id=*/HTTPCodec::MaxStreamID, folly::none);
-  }
-
-  if (responseSource.hasError()) {
-    std::string err{responseSource.error().describe()};
-    XLOG(DBG6) << "failed ::sendRequest; err=" << err;
-    handler_->onError(
-        HTTPException(HTTPException::Direction::INGRESS_AND_EGRESS, err));
-    gate_.set(Event::IngressComplete);
-    co_return;
-  }
-
-  // respSource must have streamID
-  id_ = responseSource->getStreamID();
-  XCHECK(id_);
-  egressSource_.setStreamID(id_.value());
-
-  co_await folly::coro::co_withCancellation(cancellationSource_.getToken(),
-                                            read(std::move(*responseSource)));
-}
+    HTTPCoroSession::RequestReservation reservation) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<void> HTTPStreamSourceUpstreamSink::read(
-    HTTPSourceHolder ingressSource) {
-  auto g = folly::makeGuard([this] { gate_.set(Event::IngressComplete); });
-  InlineExecutor inlineExec{};
-  auto token = cancellationSource_.getToken();
-  auto shouldContinue = [&]() -> bool {
-    return !token.isCancellationRequested() && bool(ingressSource);
-  };
-
-  EomHttpSource eomSource;
-  // read header events
-  while (shouldContinue()) {
-    co_await ingressResumed_.wait();
-    auto headerEvent = co_await co_awaitTry(ingressSource.readHeaderEvent());
-    if (headerEvent.hasException()) {
-      XLOG(DBG6) << "headerEvent err=" << headerEvent.exception().what();
-      handleIngressException(handler_, headerEvent.exception());
-      break;
-    }
-    if (token.isCancellationRequested()) {
-      break;
-    }
-
-    bool final = headerEvent->isFinal();
-    handler_->onHeadersComplete(std::move(headerEvent->headers));
-    // revproxy will *always* pause ingress after ::onHeaderComplete, switch to
-    // eomSource for simplicity
-    if (headerEvent->eom) {
-      ingressSource.setSource(&eomSource);
-      break;
-    } else if (final) {
-      break;
-    }
-  }
-
-  // read body events
-  while (shouldContinue()) {
-    co_await InlineAwaitable::make(
-        co_withCancellation(token, ingressResumed_.wait()), inlineExec);
-    auto bodyEvent =
-        co_await co_awaitTry(ingressSource.readBodyEvent(kMaxBodyChunkSize));
-    if (bodyEvent.hasException()) {
-      XLOG(DBG6) << "bodyEvent err=" << bodyEvent.exception().what();
-      handleIngressException(handler_, bodyEvent.exception());
-      break;
-    }
-    if (token.isCancellationRequested()) {
-      break;
-    }
-
-    switch (bodyEvent->eventType) {
-      case HTTPBodyEvent::BODY: {
-        auto& body = bodyEvent->event.body;
-        if (!body.empty()) {
-          handler_->onBody(body.move());
-        }
-        break;
-      }
-      case HTTPBodyEvent::SUSPEND: {
-        auto& resume = bodyEvent->event.resume;
-        co_await co_awaitTry(std::move(resume));
-        break;
-      }
-      case HTTPBodyEvent::TRAILERS: {
-        handler_->onTrailers(std::move(bodyEvent->event.trailers));
-        break;
-      }
-      // ignored
-      case HTTPBodyEvent::PADDING:
-      case HTTPBodyEvent::DATAGRAM:
-      case HTTPBodyEvent::PUSH_PROMISE:
-      case HTTPBodyEvent::UPGRADE:
-        break;
-    }
-
-    if (bodyEvent->eom) {
-      handler_->onEOM();
-    }
-  }
-  XLOG(DBG6) << __func__ << "; done";
-}
+    HTTPSourceHolder ingressSource) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

@@ -25,59 +25,27 @@ namespace proxygen {
 
 HTTPConnector::HTTPConnector(Callback* callback,
                              folly::HHWheelTimer* timeoutSet)
-    : HTTPConnector(callback, WheelTimerInstance(timeoutSet)) {
-}
+    : HTTPConnector(callback, WheelTimerInstance(timeoutSet)) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPConnector::HTTPConnector(Callback* callback,
                              const WheelTimerInstance& timeout)
     : cb_(CHECK_NOTNULL(callback)),
       timeout_(timeout),
-      httpCodecFactory_(std::make_unique<DefaultHTTPCodecFactory>()) {
-  XLOG(DBG4) << "HTTPConnector";
-}
+      httpCodecFactory_(std::make_unique<DefaultHTTPCodecFactory>()) { __builtin_trap() /* STUB: not implemented */; }
 
-HTTPConnector::~HTTPConnector() {
-  XLOG(DBG4) << "~HTTPConnector";
-  reset(false);
-}
+HTTPConnector::~HTTPConnector() { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPConnector::reset(bool invokeCallbacks) {
-  XLOG(DBG4) << "reset invokeCallbacks=" << invokeCallbacks;
-  if (socket_) {
-    auto cb = cb_;
-    if (!invokeCallbacks) {
-      cb_ = nullptr;
-    }
-    XLOG(DBG4) << "socket_.reset()";
-    socket_.reset(); // This invokes connectError() but will be ignored
-    cb_ = cb;
-  }
-}
+void HTTPConnector::reset(bool invokeCallbacks) { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPConnector::setPlaintextProtocol(const std::string& plaintextProto) {
-  plaintextProtocol_ = plaintextProto;
-}
+void HTTPConnector::setPlaintextProtocol(const std::string& plaintextProto) { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPConnector::setHTTPVersionOverride(bool enabled) {
-  httpCodecFactory_->getDefaultConfig().h1.forceHTTP1xCodecTo1_1 = enabled;
-}
+void HTTPConnector::setHTTPVersionOverride(bool enabled) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPConnector::connect(EventBase* eventBase,
                             const folly::SocketAddress& connectAddr,
                             std::chrono::milliseconds timeoutMs,
                             const SocketOptionMap& socketOptions,
-                            const folly::SocketAddress& bindAddr) {
-
-  XLOG(DBG4) << "connect";
-  DCHECK(!isBusy());
-  transportInfo_ = wangle::TransportInfo();
-  transportInfo_.secure = false;
-  auto sock = new AsyncSocket(eventBase);
-  socket_.reset(sock);
-  connectStart_ = getCurrentTime();
-  cb_->preConnect(sock);
-  sock->connect(this, connectAddr, timeoutMs.count(), socketOptions, bindAddr);
-}
+                            const folly::SocketAddress& bindAddr) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPConnector::connectSSL(EventBase* eventBase,
                                const folly::SocketAddress& connectAddr,
@@ -86,99 +54,14 @@ void HTTPConnector::connectSSL(EventBase* eventBase,
                                std::chrono::milliseconds timeoutMs,
                                const SocketOptionMap& socketOptions,
                                const folly::SocketAddress& bindAddr,
-                               const std::string& serverName) {
+                               const std::string& serverName) { __builtin_trap() /* STUB: not implemented */; }
 
-  XLOG(DBG4) << "connectSSL";
-  DCHECK(!isBusy());
-  transportInfo_ = wangle::TransportInfo();
-  transportInfo_.secure = true;
-  auto sslSock = new AsyncSSLSocket(context, eventBase);
-  if (session) {
-    sslSock->setSSLSession(session);
-  }
-  sslSock->setServerName(serverName);
-  sslSock->forceCacheAddrOnFailure(true);
-  socket_.reset(sslSock);
-  connectStart_ = getCurrentTime();
-  cb_->preConnect(sslSock);
-  sslSock->connect(
-      this, connectAddr, timeoutMs.count(), socketOptions, bindAddr);
-}
-
-std::chrono::microseconds HTTPConnector::timeElapsed() {
-  if (timePointInitialized(connectStart_)) {
-    return microsecondsSince(connectStart_);
-  }
-  return std::chrono::microseconds(0);
-}
+std::chrono::microseconds HTTPConnector::timeElapsed() { __builtin_trap() /* STUB: not implemented */; }
 
 // Callback interface
 
-void HTTPConnector::connectSuccess() noexcept {
-  if (!cb_) {
-    return;
-  }
+void HTTPConnector::connectSuccess() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::SocketAddress localAddress;
-  folly::SocketAddress peerAddress;
-  socket_->getLocalAddress(&localAddress);
-  socket_->getPeerAddress(&peerAddress);
-
-  std::unique_ptr<HTTPCodec> codec;
-  std::string protoCopy;
-  std::string* proto{&protoCopy};
-  transportInfo_.acceptTime = getCurrentTime();
-  if (transportInfo_.secure) {
-    auto* sslSocket = socket_->getUnderlyingTransport<AsyncSSLSocket>();
-
-    if (sslSocket) {
-      transportInfo_.appProtocol =
-          std::make_shared<std::string>(socket_->getApplicationProtocol());
-      transportInfo_.sslSetupTime = millisecondsSince(connectStart_);
-      transportInfo_.sslCipher = sslSocket->getNegotiatedCipherName()
-                                     ? std::make_shared<std::string>(
-                                           sslSocket->getNegotiatedCipherName())
-                                     : nullptr;
-      transportInfo_.sslVersion = sslSocket->getSSLVersion();
-      transportInfo_.sslResume = wangle::SSLUtil::getResumeState(sslSocket);
-    }
-
-    protoCopy = socket_->getApplicationProtocol();
-  } else {
-    proto = &plaintextProtocol_;
-  }
-
-  CHECK(proto);
-  codec = httpCodecFactory_->getCodec(
-      *proto, TransportDirection::UPSTREAM, transportInfo_.secure);
-
-  if (!codec) {
-    AsyncSocketException ex(
-        AsyncSocketException::INTERNAL_ERROR,
-        folly::to<string>("HTTPCodecFactory failed to create codec for proto=",
-                          *proto));
-    connectErr(ex);
-    return;
-  }
-
-  auto* session = new HTTPUpstreamSession(timeout_,
-                                          std::move(socket_),
-                                          localAddress,
-                                          peerAddress,
-                                          std::move(codec),
-                                          transportInfo_,
-                                          nullptr);
-
-  XLOG(DBG5) << " connectSuccess, HTTPUpstreamSession " << session;
-  cb_->connectSuccess(session);
-}
-
-void HTTPConnector::connectErr(const AsyncSocketException& ex) noexcept {
-  XLOG(DBG3) << " connectErr " << ex.what();
-  socket_.reset();
-  if (cb_) {
-    cb_->connectError(ex);
-  }
-}
+void HTTPConnector::connectErr(const AsyncSocketException& ex) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

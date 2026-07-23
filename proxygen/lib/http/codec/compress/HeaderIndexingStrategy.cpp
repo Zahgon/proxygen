@@ -10,39 +10,10 @@
 
 namespace proxygen {
 
-const HeaderIndexingStrategy* HeaderIndexingStrategy::getDefaultInstance() {
-  static const HeaderIndexingStrategy* instance = new HeaderIndexingStrategy();
-  return instance;
-}
+const HeaderIndexingStrategy* HeaderIndexingStrategy::getDefaultInstance() { __builtin_trap() /* STUB: not implemented */; }
 
 bool HeaderIndexingStrategy::indexHeader(const HPACKHeaderName& name,
                                          folly::StringPiece value,
-                                         bool) const {
-  // Handle all the cases where we want to return false in the switch statement
-  // below; else let the code fall through and return true
-  switch (name.getHeaderCode()) {
-    case HTTP_HEADER_COLON_PATH:
-      if (value.find('=') != std::string::npos) {
-        return false;
-      }
-      if (value.find("jpg") != std::string::npos) {
-        return false;
-      }
-      break;
-
-    // The wrapped header should never be HTTP_HEADER_NONE but for completeness
-    // the condition is included below
-    case HTTP_HEADER_NONE:
-    case HTTP_HEADER_CONTENT_LENGTH:
-    case HTTP_HEADER_IF_MODIFIED_SINCE:
-    case HTTP_HEADER_LAST_MODIFIED:
-      return false;
-
-    default:
-      break;
-  }
-
-  return true;
-}
+                                         bool) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

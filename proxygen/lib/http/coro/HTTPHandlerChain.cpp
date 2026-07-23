@@ -10,34 +10,8 @@
 
 namespace proxygen::coro {
 
-void HTTPHandlerChain::insertFront(std::shared_ptr<HTTPChainHandler> handler) {
-  if (!handler) {
-    return;
-  }
+void HTTPHandlerChain::insertFront(std::shared_ptr<HTTPChainHandler> handler) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (front_) {
-    handler->setNextHandler(std::move(front_));
-  }
-  front_ = std::move(handler);
-
-  if (!back_) {
-    back_ = front_;
-  }
-}
-
-void HTTPHandlerChain::insertBack(std::shared_ptr<HTTPChainHandler> handler) {
-  if (!handler) {
-    return;
-  }
-
-  if (back_) {
-    back_->setNextHandler(handler);
-  }
-  back_ = std::move(handler);
-
-  if (!front_) {
-    front_ = back_;
-  }
-}
+void HTTPHandlerChain::insertBack(std::shared_ptr<HTTPChainHandler> handler) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

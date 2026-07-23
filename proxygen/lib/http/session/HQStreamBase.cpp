@@ -19,25 +19,11 @@ HQStreamBase::HQStreamBase(
     : codecFilterChain(codecFilterChain),
       createdTime(std::chrono::steady_clock::now()),
       type_(streamType),
-      session_(session) {
-}
+      session_(session) { __builtin_trap() /* STUB: not implemented */; }
 
-const HTTPCodec& HQStreamBase::getCodec() const noexcept {
-  if (realCodec_) {
-    // it's not in the codec stack
-    return *realCodec_;
-  }
-  if (*realCodecPtr_) {
-    // it's in the codec stack, but not current
-    return *realCodecPtr_->get();
-  }
-  // must be the current codec
-  return *CHECK_NOTNULL(&codecFilterChain.getChainEnd());
-}
+const HTTPCodec& HQStreamBase::getCodec() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-HQSession& HQStreamBase::getSession() const noexcept {
-  return session_;
-}
+HQSession& HQStreamBase::getSession() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * The session maintains a codecStack which contains the history of
@@ -58,49 +44,7 @@ HQSession& HQStreamBase::getSession() const noexcept {
  * That said, I can't imagine how depth could be greater than 3:
  *  dummy codec, ingress codec, egress codec.
  */
-folly::Function<void()> HQStreamBase::setActiveCodec(const std::string& where) {
-  if (!realCodecPtr_->get()) {
-    // already the active codec, no-op
-    CHECK(!realCodec_);
-    return [] {};
-  }
-  VLOG(5) << "Pushing active codec from " << where;
-  CHECK_LT(session_.codecStack_.size(), HQSession::kMaxCodecStackDepth);
-  CHECK(!session_.codecStack_.back().codec);
-  // Set the requested codec as the chain destination, and store the previous
-  // codec to its spot in the codecStack
-  session_.codecStack_.back().codec =
-      codecFilterChain.setDestination(std::move(*realCodecPtr_));
-  // push a new entry for the current codec
-  session_.codecStack_.emplace_back(realCodecPtr_, nullptr, this);
-  // update a ptr to where to find the codec if needed
-  realCodecPtr_ = &session_.codecStack_.back().codec;
-  codecFilterChain.setCallback(this);
-  return [this, where] {
-    // put this codec back where it belongs
-    VLOG(5) << "Popping active codec from " << where;
-    auto codecPtr = session_.codecStack_.back().codecPtr;
-    CHECK(!session_.codecStack_.back().codec);
-    // pop the stack
-    session_.codecStack_.pop_back();
-    // move previous codec from the stack to active
-    *codecPtr = codecFilterChain.setDestination(
-        std::move(session_.codecStack_.back().codec));
-    codecFilterChain.setCallback(session_.codecStack_.back().callback);
-    realCodecPtr_ = codecPtr;
-  };
-}
+folly::Function<void()> HQStreamBase::setActiveCodec(const std::string& where) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t HQStreamBase::generateStreamPreface() {
-  // Request (aka HQStreamTransport) streams do not type set.
-  // If "generateStreamPreface" is invoked on those, its a bug
-  CHECK(type_.has_value())
-      << "Can not generate preface on streams without a type";
-  VLOG(4) << "generating stream preface for " << type_.value()
-          << " stream streamID=" << getEgressStreamId() << " sess=" << session_;
-  auto res = hq::writeStreamPreface(
-      writeBuf_, static_cast<hq::StreamTypeType>(type_.value()));
-  CHECK(res.has_value());
-  return res.value();
-}
+size_t HQStreamBase::generateStreamPreface() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen

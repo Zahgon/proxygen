@@ -22,73 +22,25 @@ HPACKEncodeBuffer::HPACKEncodeBuffer(uint32_t growthSize, bool huffmanEnabled)
     : buf_(&bufQueue_, growthSize),
       growthSize_(growthSize),
       huffMin_(huffmanEnabled ? 0 : std::numeric_limits<uint32_t>::max()),
-      huffMax_(huffmanEnabled ? std::numeric_limits<uint32_t>::max() : 0) {
-}
+      huffMax_(huffmanEnabled ? std::numeric_limits<uint32_t>::max() : 0) { __builtin_trap() /* STUB: not implemented */; }
 
 HPACKEncodeBuffer::HPACKEncodeBuffer(uint32_t growthSize)
-    : buf_(&bufQueue_, growthSize), growthSize_(growthSize), huffMax_(0) {
-}
+    : buf_(&bufQueue_, growthSize), growthSize_(growthSize), huffMax_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-void HPACKEncodeBuffer::addHeadroom(uint32_t headroom) {
-  // we expect that this function is called before any encoding happens
-  CHECK(bufQueuePtr_->front() == nullptr);
-  // create a custom IOBuf and add it to the queue
-  unique_ptr<IOBuf> buf = IOBuf::create(std::max(headroom, growthSize_));
-  buf->advance(headroom);
-  bufQueuePtr_->append(std::move(buf));
-}
+void HPACKEncodeBuffer::addHeadroom(uint32_t headroom) { __builtin_trap() /* STUB: not implemented */; }
 
-void HPACKEncodeBuffer::append(uint8_t byte) {
-  buf_.push(&byte, 1);
-}
+void HPACKEncodeBuffer::append(uint8_t byte) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t HPACKEncodeBuffer::encodeInteger(uint64_t value) {
-  return encodeInteger(value, 0, 8);
-}
+uint32_t HPACKEncodeBuffer::encodeInteger(uint64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
 uint32_t HPACKEncodeBuffer::encodeInteger(
-    uint64_t value, const HPACK::Instruction& instruction) {
-  return encodeInteger(value, instruction.code, instruction.prefixLength);
-}
+    uint64_t value, const HPACK::Instruction& instruction) { __builtin_trap() /* STUB: not implemented */; }
 
 uint32_t HPACKEncodeBuffer::encodeInteger(uint64_t value,
                                           uint8_t instruction,
-                                          uint8_t nbit) {
-  CHECK(nbit > 0 && nbit <= 8);
-  uint32_t count = 0;
-  uint8_t mask = HPACK::NBIT_MASKS[nbit];
-  // The instruction should not extend into mask
-  DCHECK_EQ(instruction & mask, 0);
+                                          uint8_t nbit) { __builtin_trap() /* STUB: not implemented */; }
 
-  // write the first byte
-  uint8_t byte = instruction;
-  if (value < mask) {
-    // fits in the first byte
-    byte |= value;
-    append(byte);
-    return 1;
-  }
-
-  byte |= mask;
-  value -= mask;
-  ++count;
-  append(byte);
-  // variable length encoding
-  while (value >= 128) {
-    byte = 128 | (127 & value);
-    append(byte);
-    value = value >> 7;
-    ++count;
-  }
-  // last byte, which should always fit on 1 byte
-  append(value);
-  ++count;
-  return count;
-}
-
-uint32_t HPACKEncodeBuffer::encodeHuffman(folly::StringPiece literal) {
-  return encodeHuffman(0, 7, literal);
-}
+uint32_t HPACKEncodeBuffer::encodeHuffman(folly::StringPiece literal) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Huffman encode the literal and serialize, with an optional leading
@@ -102,39 +54,14 @@ uint32_t HPACKEncodeBuffer::encodeHuffman(folly::StringPiece literal) {
  */
 uint32_t HPACKEncodeBuffer::encodeHuffman(uint8_t instruction,
                                           uint8_t nbit,
-                                          folly::StringPiece literal) {
-  static const auto& huffmanTree = huffman::huffTree();
-  uint32_t size = huffmanTree.getEncodeSize(literal);
-  // add the length
-  DCHECK_LE(nbit, 7);
-  auto huffmanOn = uint8_t(1 << nbit);
-  DCHECK_EQ(instruction & huffmanOn, 0);
-  uint32_t count = encodeInteger(size, instruction | huffmanOn, nbit);
-  // ensure we have enough bytes before performing the encoding
-  count += huffmanTree.encode(literal, buf_);
-  return count;
-}
+                                          folly::StringPiece literal) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t HPACKEncodeBuffer::encodeLiteral(folly::StringPiece literal) {
-  return encodeLiteral(0, 7, literal);
-}
+uint32_t HPACKEncodeBuffer::encodeLiteral(folly::StringPiece literal) { __builtin_trap() /* STUB: not implemented */; }
 
 uint32_t HPACKEncodeBuffer::encodeLiteral(uint8_t instruction,
                                           uint8_t nbit,
-                                          folly::StringPiece literal) {
-  if (literal.size() >= huffMin_ && literal.size() <= huffMax_) {
-    return encodeHuffman(instruction, nbit, literal);
-  }
-  // otherwise use simple layout
-  uint32_t count = encodeInteger(literal.size(), instruction, nbit);
-  // copy the entire string
-  buf_.push((uint8_t*)literal.data(), literal.size());
-  count += literal.size();
-  return count;
-}
+                                          folly::StringPiece literal) { __builtin_trap() /* STUB: not implemented */; }
 
-string HPACKEncodeBuffer::toBin() {
-  return IOBufPrinter::printBin(bufQueuePtr_->front());
-}
+string HPACKEncodeBuffer::toBin() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

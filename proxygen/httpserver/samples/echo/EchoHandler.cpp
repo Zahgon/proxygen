@@ -22,41 +22,17 @@ DEFINE_bool(request_number,
 
 namespace EchoService {
 
-EchoHandler::EchoHandler(EchoStats* stats) : stats_(stats) {
-}
+EchoHandler::EchoHandler(EchoStats* stats) : stats_(stats) { __builtin_trap() /* STUB: not implemented */; }
 
-void EchoHandler::onRequest(std::unique_ptr<HTTPMessage> req) noexcept {
-  stats_->recordRequest();
-  ResponseBuilder builder(downstream_);
-  builder.status(200, "OK");
-  if (FLAGS_request_number) {
-    builder.header("Request-Number",
-                   folly::to<std::string>(stats_->getRequestCount()));
-  }
-  req->getHeaders().forEach(
-      [&](const std::string& name, const std::string& value) {
-        builder.header(folly::to<std::string>("x-echo-", name), value);
-      });
-  builder.send();
-}
+void EchoHandler::onRequest(std::unique_ptr<HTTPMessage> req) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void EchoHandler::onBody(std::unique_ptr<folly::IOBuf> body) noexcept {
-  ResponseBuilder(downstream_).body(std::move(body)).send();
-}
+void EchoHandler::onBody(std::unique_ptr<folly::IOBuf> body) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void EchoHandler::onEOM() noexcept {
-  ResponseBuilder(downstream_).sendWithEOM();
-}
+void EchoHandler::onEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void EchoHandler::onUpgrade(UpgradeProtocol /*protocol*/) noexcept {
-  // handler doesn't support upgrades
-}
+void EchoHandler::onUpgrade(UpgradeProtocol /*protocol*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void EchoHandler::requestComplete() noexcept {
-  delete this;
-}
+void EchoHandler::requestComplete() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void EchoHandler::onError(ProxygenError /*err*/) noexcept {
-  delete this;
-}
+void EchoHandler::onError(ProxygenError /*err*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace EchoService

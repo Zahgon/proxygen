@@ -12,26 +12,20 @@
 
 namespace proxygen {
 
-Exception::Exception(std::string msg) : msg_(std::move(msg)), code_(0) {
-}
+Exception::Exception(std::string msg) : msg_(std::move(msg)), code_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-Exception::Exception(const char* msg) : msg_(msg), code_(0) {
-}
+Exception::Exception(const char* msg) : msg_(msg), code_(0) { __builtin_trap() /* STUB: not implemented */; }
 
 Exception::Exception(const Exception& other)
     : msg_(other.msg_),
       code_(other.code_),
-      proxygenError_(other.proxygenError_) {
-}
+      proxygenError_(other.proxygenError_) { __builtin_trap() /* STUB: not implemented */; }
 
 Exception::Exception(Exception&& other) noexcept
     : msg_(other.msg_),
       code_(other.code_),
-      proxygenError_(other.proxygenError_) {
-}
+      proxygenError_(other.proxygenError_) { __builtin_trap() /* STUB: not implemented */; }
 
-const char* Exception::what() const noexcept {
-  return msg_.c_str();
-}
+const char* Exception::what() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

@@ -12,57 +12,13 @@
 
 namespace proxygen {
 
-void DecompressionFilter::onRequest(std::unique_ptr<HTTPMessage> msg) noexcept {
-  auto& headers = msg->getHeaders();
-  auto contentEncoding =
-      headers.getSingleOrNullptr(HTTP_HEADER_CONTENT_ENCODING);
-  if (contentEncoding && *contentEncoding == "zstd") {
-    decompressor_ = std::make_unique<ZstdStreamDecompressor>();
-    headers.remove(HTTP_HEADER_CONTENT_ENCODING);
-    headers.remove(HTTP_HEADER_CONTENT_LENGTH);
-  }
-  return Filter::onRequest(std::move(msg));
-}
+void DecompressionFilter::onRequest(std::unique_ptr<HTTPMessage> msg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void DecompressionFilter::onBody(std::unique_ptr<folly::IOBuf> body) noexcept {
-  if (!decompressor_) {
-    return Filter::onBody(std::move(body));
-  }
+void DecompressionFilter::onBody(std::unique_ptr<folly::IOBuf> body) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  auto decompressed = decompressor_->decompress(body.get());
-
-  if (decompressor_->hasError()) {
-
-    return Filter::sendAbort(folly::none);
-  }
-
-  if (decompressed && !decompressed->empty()) {
-    Filter::onBody(std::move(decompressed));
-  }
-}
-
-void DecompressionFilter::onEOM() noexcept {
-  if (!decompressor_) {
-    return Filter::onEOM();
-  }
-
-  folly::IOBuf emptyBuf;
-  auto decompressed = decompressor_->decompress(&emptyBuf);
-
-  if (decompressor_->hasError()) {
-    return Filter::sendAbort(folly::none);
-  }
-
-  if (decompressed && !decompressed->empty()) {
-    Filter::onBody(std::move(decompressed));
-  }
-
-  return Filter::onEOM();
-}
+void DecompressionFilter::onEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 RequestHandler* DecompressionFilterFactory::onRequest(
-    RequestHandler* h, HTTPMessage* /*msg*/) noexcept {
-  return new DecompressionFilter(h);
-}
+    RequestHandler* h, HTTPMessage* /*msg*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

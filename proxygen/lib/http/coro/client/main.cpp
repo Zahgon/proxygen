@@ -14,26 +14,7 @@
 #include <iostream>
 
 namespace {
-folly::coro::Task<void> fetchUrl(folly::EventBase* evb, std::string url) {
-  auto res = co_await co_awaitTry(proxygen::coro::HTTPClient::get(
-      evb, std::move(url), std::chrono::seconds(5)));
-  if (res.hasException()) {
-    std::cerr << res.exception().what() << std::endl;
-  } else {
-    std::cout << res->body.move()->moveToFbString() << std::endl;
-  }
-}
+folly::coro::Task<void> fetchUrl(folly::EventBase* evb, std::string url) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
-int main(int argc, char* argv[]) {
-  const folly::Init init(&argc, &argv);
-  ::gflags::ParseCommandLineFlags(&argc, &argv, false);
-
-  folly::EventBase evb;
-  if (argc < 2) {
-    std::cerr << "usage: http_client <url>" << std::endl;
-    return 1;
-  }
-  co_withExecutor(&evb, fetchUrl(&evb, argv[1])).start();
-  evb.loop();
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }

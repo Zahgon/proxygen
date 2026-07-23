@@ -13,9 +13,7 @@
 
 namespace proxygen {
 
-void ZstdStreamDecompressor::freeDCtx(ZSTD_DCtx* dctx) {
-  ZSTD_freeDCtx(dctx);
-}
+void ZstdStreamDecompressor::freeDCtx(ZSTD_DCtx* dctx) { __builtin_trap() /* STUB: not implemented */; }
 
 ZstdStreamDecompressor::ZstdStreamDecompressor(
     bool reuseOutBuf, std::optional<uint64_t> maxDecompressionRatio)
@@ -23,69 +21,8 @@ ZstdStreamDecompressor::ZstdStreamDecompressor(
       dctx_(ZSTD_createDCtx()),
       cachedIOBuf_(nullptr),
       reuseOutBuf_(reuseOutBuf),
-      maxDecompressionRatio_(maxDecompressionRatio) {
-}
+      maxDecompressionRatio_(maxDecompressionRatio) { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<folly::IOBuf> ZstdStreamDecompressor::decompress(
-    const folly::IOBuf* in) {
-  if (!dctx_) {
-    status_ = ZstdStatusType::ERROR;
-  }
-  if (hasError()) {
-    return nullptr;
-  }
-
-  const size_t outBufAllocSize = ZSTD_DStreamOutSize();
-
-  auto out = (reuseOutBuf_ && cachedIOBuf_ != nullptr)
-                 ? std::move(cachedIOBuf_)
-                 : folly::IOBuf::create(outBufAllocSize);
-  auto appender = folly::io::Appender(out.get(), outBufAllocSize);
-
-  for (const folly::ByteRange& range : *in) {
-    if (range.data() == nullptr) {
-      continue;
-    }
-
-    ZSTD_inBuffer ibuf = {range.data(), range.size(), 0};
-    while (ibuf.pos < ibuf.size) {
-      status_ = ZstdStatusType::CONTINUE;
-      appender.ensure(outBufAllocSize);
-      DCHECK_GT(appender.length(), 0);
-
-      auto prevIbufPos = ibuf.pos;
-      ZSTD_outBuffer obuf = {appender.writableData(), appender.length(), 0};
-      auto ret = ZSTD_decompressStream(dctx_.get(), &obuf, &ibuf);
-      if (ZSTD_isError(ret)) {
-        status_ = ZstdStatusType::ERROR;
-        return nullptr;
-      } else if (ret == 0) {
-        status_ = ZstdStatusType::FINISHED;
-      }
-
-      appender.append(obuf.pos);
-
-      // Track cumulative bytes for ratio enforcement.
-      totalInputBytes_ += (ibuf.pos - prevIbufPos);
-      totalOutputBytes_ += obuf.pos;
-
-      auto maxDecompressionRatio =
-          maxDecompressionRatio_.value_or(std::numeric_limits<uint64_t>::max());
-      bool exceeded =
-          totalInputBytes_ > 0 &&
-          totalOutputBytes_ / totalInputBytes_ > maxDecompressionRatio;
-      if (exceeded) {
-        status_ = ZstdStatusType::ERROR;
-        return nullptr;
-      }
-    }
-  }
-
-  if (reuseOutBuf_ && out->computeChainDataLength() == 0) {
-    cachedIOBuf_ = std::move(out);
-    return nullptr;
-  }
-
-  return out;
-}
+    const folly::IOBuf* in) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen

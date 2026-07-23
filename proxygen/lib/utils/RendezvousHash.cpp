@@ -17,19 +17,9 @@
 
 namespace proxygen {
 void RendezvousHash::build(
-    std::vector<std::pair<std::string, uint64_t>>& nodes) {
-  for (auto it = nodes.begin(); it != nodes.end(); ++it) {
-    std::string key = it->first;
-    uint64_t weight = it->second;
-    weights_.emplace_back(computeHash(key.c_str(), key.size()), weight);
-  }
-}
+    std::vector<std::pair<std::string, uint64_t>>& nodes) { __builtin_trap() /* STUB: not implemented */; }
 
-void RendezvousHash::buildEqualWeights(std::vector<uint64_t>& nodes) {
-  for (const auto& hash : nodes) {
-    weights_.emplace_back(hash, /*weight*/ 1);
-  }
-}
+void RendezvousHash::buildEqualWeights(std::vector<uint64_t>& nodes) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * The algorithm of RendezvousHash goes like this:
@@ -129,9 +119,7 @@ void RendezvousHash::buildEqualWeights(std::vector<uint64_t>& nodes) {
  *                   Cluster
  *
  */
-size_t RendezvousHash::get(const uint64_t key, const size_t rank) const {
-  return getNthByWeightedHash(key, rank, nullptr);
-}
+size_t RendezvousHash::get(const uint64_t key, const size_t rank) const { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Calculate Hash scaled by weight and return Top N weights.
@@ -139,65 +127,7 @@ size_t RendezvousHash::get(const uint64_t key, const size_t rank) const {
 size_t RendezvousHash::getNthByWeightedHash(
     const uint64_t key,
     const size_t rank,
-    std::vector<size_t>* returnRankIds) const {
-  size_t modRank = rank % weights_.size();
-  // optimize if required to return element with max weight, rank ==
-  // weights_.size(), keep track of the maxWeightIndex instead of populating
-  // scaledWeights array.
-  double maxWeight = -1;
-  int maxWeightIndex = 0;
-
-  std::vector<std::pair<double, size_t>> scaledWeights;
-  if (modRank != 0) {
-    scaledWeights.reserve(weights_.size());
-  }
-  for (size_t i = 0; i < weights_.size(); ++i) {
-    const auto& entry = weights_[i];
-    // combine the hash with the cluster together
-    const double combinedHash = computeHash(entry.first + key);
-    // Note that double(UINT64_MAX) cannot be exactly represented as a float. We
-    // ignore the small inaccuracy here.
-    const double scaledHash =
-        (double)combinedHash /
-        static_cast<double>(std::numeric_limits<uint64_t>::max());
-    double scaledWeight = 0;
-    if (entry.second != 0) {
-      scaledWeight = pow(scaledHash, (double)1 / entry.second);
-    }
-    if (modRank == 0) {
-      if (scaledWeight > maxWeight) {
-        maxWeight = scaledWeight;
-        maxWeightIndex = i;
-      }
-    } else {
-      scaledWeights.emplace_back(scaledWeight, i);
-    }
-  }
-
-  size_t rankIndex;
-  if (modRank == 0) {
-    rankIndex = maxWeightIndex;
-  } else {
-    std::nth_element(scaledWeights.begin(),
-                     scaledWeights.begin() + modRank,
-                     scaledWeights.end(),
-                     std::greater<std::pair<double, size_t>>());
-    rankIndex = scaledWeights[modRank].second;
-  }
-
-  if (returnRankIds) {
-    if (modRank == 0) {
-      returnRankIds->push_back(rankIndex);
-    } else {
-      returnRankIds->reserve(modRank);
-      for (size_t i = 0; i < modRank; i++) {
-        returnRankIds->push_back(scaledWeights[i].second);
-      }
-    }
-  }
-
-  return rankIndex;
-}
+    std::vector<size_t>* returnRankIds) const { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Returns a consistent hash selection of N elements from array.
@@ -206,30 +136,12 @@ size_t RendezvousHash::getNthByWeightedHash(
  * when all weights are identical.
  * */
 std::vector<size_t> RendezvousHash::selectNUnweighted(const uint64_t key,
-                                                      const size_t rank) const {
-  std::vector<size_t> selection;
-  // shortcut if rank is equal or larger than array size
-  if (rank >= weights_.size()) {
-    selection = std::vector<size_t>(weights_.size());
-    std::generate(
-        selection.begin(), selection.end(), [n = 0]() mutable { return n++; });
-    return selection;
-  }
+                                                      const size_t rank) const { __builtin_trap() /* STUB: not implemented */; }
 
-  getNthByWeightedHash(key, rank, &selection);
-  return selection;
-}
+uint64_t RendezvousHash::computeHash(const char* data, size_t len) const { __builtin_trap() /* STUB: not implemented */; }
 
-uint64_t RendezvousHash::computeHash(const char* data, size_t len) const {
-  return folly::hash::fnv64_buf_BROKEN(data, len);
-}
+uint64_t RendezvousHash::computeHash(uint64_t i) const { __builtin_trap() /* STUB: not implemented */; }
 
-uint64_t RendezvousHash::computeHash(uint64_t i) const {
-  return folly::hash::twang_mix64(i);
-}
-
-double RendezvousHash::getMaxErrorRate() const {
-  return 0;
-}
+double RendezvousHash::getMaxErrorRate() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

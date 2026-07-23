@@ -17,16 +17,8 @@ constexpr auto connectionCloseStrings = std::to_array<const char*>(
     {CONNECTION_CLOSE_REASON_GEN(CONNECTION_CLOSE_REASON_STRING)});
 #undef CONNECTION_CLOSE_REASON_STRING
 
-const char* getConnectionCloseReasonStringByIndex(unsigned int index) {
-  if (index >= (unsigned int)ConnectionCloseReason::kMAX_REASON) {
-    index = (unsigned int)ConnectionCloseReason::kMAX_REASON - 1;
-  }
+const char* getConnectionCloseReasonStringByIndex(unsigned int index) { __builtin_trap() /* STUB: not implemented */; }
 
-  return connectionCloseStrings[index];
-}
-
-const char* getConnectionCloseReasonString(ConnectionCloseReason r) {
-  return connectionCloseStrings[(unsigned int)r];
-}
+const char* getConnectionCloseReasonString(ConnectionCloseReason r) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

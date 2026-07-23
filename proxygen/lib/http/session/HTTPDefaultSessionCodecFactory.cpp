@@ -13,12 +13,7 @@
 
 namespace {
 proxygen::HTTPCodecFactory::CodecConfig getCodecConfigFromAcceptorConfig(
-    const proxygen::AcceptorConfiguration& accConfig) {
-  proxygen::HTTPCodecFactory::CodecConfig config;
-  config.h1.forceHTTP1xCodecTo1_1 = accConfig.forceHTTP1_0_to_1_1;
-  config.h2.headerIndexingStrategy = accConfig.headerIndexingStrategy;
-  return config;
-}
+    const proxygen::AcceptorConfiguration& accConfig) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 namespace proxygen {
@@ -26,16 +21,8 @@ namespace proxygen {
 HTTPDefaultSessionCodecFactory::HTTPDefaultSessionCodecFactory(
     std::shared_ptr<const AcceptorConfiguration> accConfig)
     : HTTPCodecFactory(getCodecConfigFromAcceptorConfig(*accConfig)),
-      accConfig_{std::move(accConfig)} {
-}
+      accConfig_{std::move(accConfig)} { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<HTTPCodec> HTTPDefaultSessionCodecFactory::getCodec(
-    const std::string& nextProtocol, TransportDirection direction, bool isTLS) {
-  DefaultHTTPCodecFactory factory(configFn_());
-  if (!isTLS &&
-      (accConfig_->plaintextProtocol == http2::kProtocolCleartextString)) {
-    return factory.getCodec(http2::kProtocolString, direction, isTLS);
-  }
-  return factory.getCodec(nextProtocol, direction, isTLS);
-}
+    const std::string& nextProtocol, TransportDirection direction, bool isTLS) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen

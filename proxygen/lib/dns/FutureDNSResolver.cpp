@@ -14,19 +14,12 @@ class FutureDNSResolutionCallback : public DNSResolver::ResolutionCallback {
  public:
   explicit FutureDNSResolutionCallback(
       folly::Promise<std::vector<DNSResolver::Answer>> promise)
-      : promise_{std::move(promise)} {
-  }
+      : promise_{std::move(promise)} { __builtin_trap() /* STUB: not implemented */; }
 
-  void resolutionError(const folly::exception_wrapper& ew) noexcept override {
-    promise_.setException(ew);
-    delete this;
-  }
+  void resolutionError(const folly::exception_wrapper& ew) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   void resolutionSuccess(
-      std::vector<DNSResolver::Answer> answers) noexcept override {
-    promise_.setValue(std::move(answers));
-    delete this;
-  }
+      std::vector<DNSResolver::Answer> answers) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Promise<std::vector<DNSResolver::Answer>> promise_;
@@ -35,62 +28,26 @@ class FutureDNSResolutionCallback : public DNSResolver::ResolutionCallback {
 
 FutureDNSResolver::FutureDNSResolver(folly::EventBase* evb,
                                      DNSResolver::UniquePtr resolver)
-    : evb_{evb}, resolver_{std::move(resolver)} {
-  CHECK_NE(static_cast<folly::EventBase*>(nullptr), evb_)
-      << "EventBase must not be null";
-  CHECK_NE(static_cast<DNSResolver*>(nullptr), resolver_.get())
-      << "DNS resolver must not be null";
-}
+    : evb_{evb}, resolver_{std::move(resolver)} { __builtin_trap() /* STUB: not implemented */; }
 
 FutureDNSResolver::~FutureDNSResolver() = default;
 
 folly::Future<std::vector<DNSResolver::Answer>>
 FutureDNSResolver::resolveAddress(const folly::SocketAddress& address,
-                                  std::chrono::milliseconds timeout) {
-  folly::Promise<std::vector<DNSResolver::Answer>> promise;
-  auto future = promise.getFuture();
-  auto callback = new FutureDNSResolutionCallback(std::move(promise));
-  evb_->runInEventBaseThread(
-      [address, callback, resolver = resolver_, timeout]() {
-        resolver->resolveAddress(callback, address, timeout);
-      });
-  return future;
-}
+                                  std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Future<std::vector<DNSResolver::Answer>>
 FutureDNSResolver::resolveHostname(const std::string& name,
                                    std::chrono::milliseconds timeout,
                                    sa_family_t family,
-                                   TraceEventContext teCtx) {
-  folly::Promise<std::vector<DNSResolver::Answer>> promise;
-  auto future = promise.getFuture();
-  auto callback = new FutureDNSResolutionCallback(std::move(promise));
-  evb_->runInEventBaseThread(
-      [callback, family, name, resolver = resolver_, teCtx, timeout]() {
-        resolver->resolveHostname(callback, name, timeout, family, teCtx);
-      });
-  return future;
-}
+                                   TraceEventContext teCtx) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Future<std::vector<DNSResolver::Answer>>
 FutureDNSResolver::resolveMailExchange(const std::string& domain,
-                                       std::chrono::milliseconds timeout) {
-  folly::Promise<std::vector<DNSResolver::Answer>> promise;
-  auto future = promise.getFuture();
-  auto callback = new FutureDNSResolutionCallback(std::move(promise));
-  evb_->runInEventBaseThread(
-      [callback, domain, resolver = resolver_, timeout]() {
-        resolver->resolveMailExchange(callback, domain, timeout);
-      });
-  return future;
-}
+                                       std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-DNSResolver::StatsCollector* FutureDNSResolver::getStatsCollector() const {
-  return resolver_->getStatsCollector();
-}
+DNSResolver::StatsCollector* FutureDNSResolver::getStatsCollector() const { __builtin_trap() /* STUB: not implemented */; }
 void FutureDNSResolver::setStatsCollector(
-    DNSResolver::StatsCollector* collector) {
-  resolver_->setStatsCollector(collector);
-}
+    DNSResolver::StatsCollector* collector) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

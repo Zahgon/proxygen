@@ -16,40 +16,11 @@ using std::chrono::milliseconds;
 
 namespace proxygen {
 
-void ServerListGeneratorIf::attachEventBase(EventBase* eventBase) {
-  CHECK(!eventBase_);
-  CHECK(eventBase->isInEventBaseThread());
+void ServerListGeneratorIf::attachEventBase(EventBase* eventBase) { __builtin_trap() /* STUB: not implemented */; }
 
-  eventBase_ = eventBase;
-}
-
-void ServerListGeneratorIf::detachEventBase() {
-  CHECK(!eventBase_ || eventBase_->isInEventBaseThread());
-
-  eventBase_ = nullptr;
-}
+void ServerListGeneratorIf::detachEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
 void ServerListGenerator::listServersBlocking(vector<ServerConfig>* results,
-                                              milliseconds timeout) {
-  // Run a EventBase to drive the asynchronous listServers() call until it
-  // finishes.
-  EventBase eventBase;
-  ServerListCallback callback;
-  attachEventBase(&eventBase);
-  listServers(&callback, timeout);
-  eventBase.loop();
-  detachEventBase();
-
-  if (callback.status != ServerListCallback::SUCCESS) {
-    if (!callback.errorPtr) {
-      LOG(FATAL)
-          << "ServerListGenerator finished without invoking callback, timeout:"
-          << timeout.count();
-    }
-    std::rethrow_exception(callback.errorPtr);
-  }
-
-  results->swap(callback.servers);
-}
+                                              milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

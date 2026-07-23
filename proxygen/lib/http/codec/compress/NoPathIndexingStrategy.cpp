@@ -10,9 +10,6 @@
 
 namespace proxygen {
 
-const NoPathIndexingStrategy* NoPathIndexingStrategy::getInstance() {
-  static const NoPathIndexingStrategy* instance = new NoPathIndexingStrategy();
-  return instance;
-}
+const NoPathIndexingStrategy* NoPathIndexingStrategy::getInstance() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

@@ -19,69 +19,30 @@ using namespace std;
 namespace websocketclient {
 
 WebSocketClient::WebSocketClient(EventBase* evb, proxygen::URL url)
-    : evb_(evb), url_(std::move(url)) {
-}
+    : evb_(evb), url_(std::move(url)) { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::connectSuccess(HTTPUpstreamSession* session) {
-  sendRequest(session->newTransaction(this));
-  session->closeWhenIdle();
-}
+void WebSocketClient::connectSuccess(HTTPUpstreamSession* session) { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::setupRequest() {
-  request_.setMethod(HTTPMethod::GET);
-  request_.setHTTPVersion(1, 1);
-  request_.setURL(url_.makeRelativeURL());
-  request_.getHeaders().add(HTTP_HEADER_USER_AGENT,
-                            "proxygen_websocket_client");
-  request_.getHeaders().add(HTTP_HEADER_HOST, url_.getHostAndPort());
-  request_.getHeaders().add("Accept", "*/*");
-  request_.setEgressWebsocketUpgrade();
-}
+void WebSocketClient::setupRequest() { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::sendRequest(HTTPTransaction* txn) {
-  VLOG(4) << fmt::format("Connecting to {}", url_.getUrl());
-  txn_ = txn;
-  setupRequest();
-  txn_->sendHeaders(request_);
-}
+void WebSocketClient::sendRequest(HTTPTransaction* txn) { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::connectError(const folly::AsyncSocketException& ex) {
-  LOG(ERROR) << "Failed to connect to " << url_.getHostAndPort() << ":"
-             << ex.what();
-}
+void WebSocketClient::connectError(const folly::AsyncSocketException& ex) { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::setTransaction(HTTPTransaction*) noexcept {
-}
+void WebSocketClient::setTransaction(HTTPTransaction*) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::detachTransaction() noexcept {
-}
+void WebSocketClient::detachTransaction() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::onHeadersComplete(unique_ptr<HTTPMessage> msg) noexcept {
-  response_ = std::move(msg);
-}
+void WebSocketClient::onHeadersComplete(unique_ptr<HTTPMessage> msg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::onBody(std::unique_ptr<folly::IOBuf> chain) noexcept {
-  LOG(INFO) << "got server reply: " << chain->moveToFbString();
-  // Close the connection.
-  txn_->sendEOM();
-}
+void WebSocketClient::onBody(std::unique_ptr<folly::IOBuf> chain) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::onTrailers(std::unique_ptr<HTTPHeaders>) noexcept {
-  CHECK(false) << "unexpected trailers";
-}
+void WebSocketClient::onTrailers(std::unique_ptr<HTTPHeaders>) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::onEOM() noexcept {
-  LOG(INFO) << "connection closed by server";
-}
+void WebSocketClient::onEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::onUpgrade(UpgradeProtocol) noexcept {
-  LOG(INFO) << "websocket connect successful; sending data";
-  auto data = folly::IOBuf::copyBuffer("websocket | framed | stream | data");
-  txn_->sendBody(std::move(data));
-}
+void WebSocketClient::onUpgrade(UpgradeProtocol) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WebSocketClient::onError(const HTTPException& error) noexcept {
-  LOG(ERROR) << "An error occurred: " << error.what();
-}
+void WebSocketClient::onError(const HTTPException& error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace websocketclient

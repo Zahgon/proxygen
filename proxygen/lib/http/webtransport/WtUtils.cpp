@@ -29,478 +29,158 @@ struct WtExpected {
   using Type = folly::Expected<T, proxygen::WebTransport::ErrorCode>;
 };
 
-folly::Promise<folly::Unit> makeEmptyPromise() {
-  return folly::Promise<folly::Unit>::makeEmpty();
-}
+folly::Promise<folly::Unit> makeEmptyPromise() { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Promise<folly::Unit> resetPromise(
-    folly::Promise<folly::Unit>& p) noexcept {
-  return std::exchange(p, makeEmptyPromise());
-}
+    folly::Promise<folly::Unit>& p) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // TODO(@damlaj): after migration/consolidation to QuicWtSession is complete,
 // replace all hq::writeWTStreamPreface to WtUtils writeWtFramePrefix
 enum class WtFramePrefix : uint8_t { Uni = 0x54, Bidi = 0x41 };
 void writeWtFramePrefix(folly::IOBufQueue& q,
                         WtFramePrefix prefix,
-                        uint64_t connectStreamId) noexcept {
-  constexpr uint8_t kGrowth = 10; /*max 2 WtFramePrefix & 8 connectStreamId*/
-  folly::io::QueueAppender appender{&q, kGrowth};
-  for (uint64_t varint : {uint64_t(prefix), connectStreamId}) {
-    auto res = quic::encodeQuicInteger(varint, [&appender](auto val) {
-      appender.writeBE(folly::tag<decltype(val)>, val);
-    });
-    XCHECK(res.value());
-  }
-}
+                        uint64_t connectStreamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 }; // namespace
 
 namespace proxygen::detail {
 
 // sets default egress h2 wt http settings if ENABLE_CONNECT_PROTOCOL set
-void setEgressWtHttpSettings(HTTPSettings* settings) noexcept {
-  if (supportsH2Wt({settings})) {
-    // max data
-    static constexpr auto kMaxDataSettings = {
-        SettingsId::WT_INITIAL_MAX_DATA,
-        SettingsId::WT_INITIAL_MAX_STREAM_DATA_UNI,
-        SettingsId::WT_INITIAL_MAX_STREAM_DATA_BIDI};
-    for (auto maxDataSetting : kMaxDataSettings) {
-      settings->setIfNotPresent(maxDataSetting, kWtInitMaxData);
-    }
-
-    // max streams
-    static constexpr auto kMaxStreamsSettings = {
-        SettingsId::WT_INITIAL_MAX_STREAMS_UNI,
-        SettingsId::WT_INITIAL_MAX_STREAMS_BIDI,
-    };
-    for (auto maxStreams : kMaxStreamsSettings) {
-      settings->setIfNotPresent(maxStreams, kWtInitMaxStreams);
-    }
-  }
-}
+void setEgressWtHttpSettings(HTTPSettings* settings) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // sets default egress h3 wt http settings if ENABLE_CONNECT_PROTOCOL set
-void setEgressWtH3Settings(HTTPSettings& settings) noexcept {
-  const bool supportsWt =
-      settings.getSetting(SettingsId::ENABLE_CONNECT_PROTOCOL,
-                          /*defaultVal=*/0) &&
-      settings.getSetting(SettingsId::WT_ENABLED, /*defaultVal=*/0);
-  if (supportsWt) {
-    settings.setIfNotPresent(SettingsId::WT_INITIAL_MAX_DATA, kWtInitMaxData);
-    settings.setIfNotPresent(SettingsId::WT_INITIAL_MAX_STREAMS_UNI,
-                             kWtInitMaxStreams);
-    settings.setIfNotPresent(SettingsId::WT_INITIAL_MAX_STREAMS_BIDI,
-                             kWtInitMaxStreams);
-  }
-}
+void setEgressWtH3Settings(HTTPSettings& settings) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::WtConfig getWtConfig(const HTTPSettings* ingress,
-                                      const HTTPSettings* egress) {
-  WtStreamManager::WtConfig config;
-  // either both ingress&egress are nullptr (e.g. http/1.1) or both non-nullptr
-  if (egress || ingress) {
-    XCHECK(egress && ingress);
-    // set peer's WtConfig via ingress HTTPSettings
-    config.peerMaxConnData =
-        ingress->getSetting(SettingsId::WT_INITIAL_MAX_DATA, /*defaultVal=*/0);
-    config.peerMaxStreamDataUni = ingress->getSetting(
-        SettingsId::WT_INITIAL_MAX_STREAM_DATA_UNI, /*defaultVal=*/0);
-    config.peerMaxStreamDataBidi = ingress->getSetting(
-        SettingsId::WT_INITIAL_MAX_STREAM_DATA_BIDI, /*defaultVal=*/0);
-    config.peerMaxStreamsUni =
-        ingress->getSetting(SettingsId::WT_INITIAL_MAX_STREAMS_UNI,
-                            /*defaultVal=*/0);
-    config.peerMaxStreamsBidi =
-        ingress->getSetting(SettingsId::WT_INITIAL_MAX_STREAMS_BIDI,
-                            /*defaultVal=*/0);
-
-    // set self's WtConfig via egress HTTPSettings
-    config.selfMaxConnData =
-        egress->getSetting(SettingsId::WT_INITIAL_MAX_DATA, /*defaultVal=*/0);
-    config.selfMaxStreamDataUni = egress->getSetting(
-        SettingsId::WT_INITIAL_MAX_STREAM_DATA_UNI, /*defaultVal=*/0);
-    config.selfMaxStreamDataBidi = egress->getSetting(
-        SettingsId::WT_INITIAL_MAX_STREAM_DATA_BIDI, /*defaultVal=*/0);
-    config.selfMaxStreamsUni =
-        egress->getSetting(SettingsId::WT_INITIAL_MAX_STREAMS_UNI,
-                           /*defaultVal=*/0);
-    config.selfMaxStreamsBidi =
-        egress->getSetting(SettingsId::WT_INITIAL_MAX_STREAMS_BIDI,
-                           /*defaultVal=*/0);
-  }
-
-  XLOG(DBG6) << config.selfMaxStreamsBidi << "; " << config.selfMaxStreamsUni
-             << "; " << config.selfMaxConnData << "; "
-             << config.selfMaxStreamDataBidi << "; "
-             << config.selfMaxStreamDataUni << "; " << config.peerMaxStreamsBidi
-             << "; " << config.peerMaxStreamsUni << "; "
-             << config.peerMaxConnData << "; " << config.peerMaxStreamDataBidi
-             << "; " << config.peerMaxStreamDataUni;
-
-  return config;
-}
+                                      const HTTPSettings* egress) { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::WtConfig getH3WtConfig(const HTTPSettings* ingress,
-                                        const HTTPSettings* egress) {
-  WtStreamManager::WtConfig config = getWtConfig(ingress, egress);
-  // disables peer&self MaxStreamData(Uni|Bidi) as these are derived from quic
-  // transport params
-  config.peerMaxStreamDataBidi = config.peerMaxStreamDataUni =
-      config.selfMaxStreamDataBidi = config.selfMaxStreamDataUni = kMaxVarint;
-  return config;
-}
+                                        const HTTPSettings* egress) { __builtin_trap() /* STUB: not implemented */; }
 
 bool supportsH2Wt(
-    std::initializer_list<const HTTPSettings*> settings) noexcept {
-  constexpr auto kEnableConnectProto = SettingsId::ENABLE_CONNECT_PROTOCOL;
-  constexpr auto kEnableWtMaxSess = SettingsId::WT_MAX_SESSIONS;
-  return std::all_of(settings.begin(), settings.end(), [](auto* settings) {
-    return settings &&
-           settings->getSetting(kEnableConnectProto, /*defaultVal=*/0) &&
-           settings->getSetting(kEnableWtMaxSess, /*defaultVal=*/0);
-  });
-}
+    std::initializer_list<const HTTPSettings*> settings) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 bool supportsH3Wt(TransportDirection dir,
                   const HTTPSettings* ingress,
-                  const HTTPSettings* egress) noexcept {
-  const HTTPSettings* server = isUpstream(dir) ? ingress : egress;
-  const HTTPSettings* client = isUpstream(dir) ? egress : ingress;
-  bool serverOk = server &&
-                  server->getSetting(SettingsId::WT_ENABLED,
-                                     /*defaultVal=*/0) &&
-                  server->getSetting(SettingsId::ENABLE_CONNECT_PROTOCOL,
-                                     /*defaultVal=*/0) &&
-                  server->getSetting(SettingsId::_HQ_DATAGRAM_RFC,
-                                     /*defaultVal=*/0);
-  bool clientOk = client && client->getSetting(SettingsId::_HQ_DATAGRAM_RFC,
-                                               /*defaultVal=*/0);
-  return serverOk && clientOk;
-}
+                  const HTTPSettings* egress) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void writeWtUniFramePrefix(folly::IOBufQueue& q,
-                           uint64_t connectStreamId) noexcept {
-  return writeWtFramePrefix(q, WtFramePrefix::Uni, connectStreamId);
-}
+                           uint64_t connectStreamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 void writeWtBidiFramePrefix(folly::IOBufQueue& q,
-                            uint64_t connectStreamId) noexcept {
-  return writeWtFramePrefix(q, WtFramePrefix::Bidi, connectStreamId);
-}
+                            uint64_t connectStreamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtEventVisitor::operator()(
-    WtStreamManager::ResetStream rst) const noexcept {
-  XLOG(DBG6) << kWtEventVisitor << " rst.id=" << rst.streamId
-             << "; rst.err=" << rst.err;
-  writeWTResetStream(
-      egress,
-      WTResetStreamCapsule{.streamId = rst.streamId,
-                           .appProtocolErrorCode = uint32_t(rst.err),
-                           .reliableSize = rst.reliableSize},
-      protocol);
-}
+    WtStreamManager::ResetStream rst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtEventVisitor::operator()(
-    WtStreamManager::StopSending ss) const noexcept {
-  XLOG(DBG6) << kWtEventVisitor << " ss.id=" << ss.streamId
-             << "; ss.err=" << ss.err;
-  writeWTStopSending(
-      egress,
-      WTStopSendingCapsule{.streamId = ss.streamId,
-                           .appProtocolErrorCode = uint32_t(ss.err)},
-      protocol);
-}
+    WtStreamManager::StopSending ss) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtEventVisitor::operator()(
-    WtStreamManager::MaxConnData md) const noexcept {
-  XLOG(DBG6) << kWtEventVisitor << " md.offset=" << md.maxData;
-  writeWTMaxData(egress, WTMaxDataCapsule{md.maxData}, protocol);
-}
+    WtStreamManager::MaxConnData md) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtEventVisitor::operator()(
-    WtStreamManager::MaxStreamData msd) const noexcept {
-  XLOG(DBG6) << kWtEventVisitor << " msd.id=" << msd.streamId
-             << " msd.offset=" << msd.maxData;
-  writeWTMaxStreamData(egress,
-                       WTMaxStreamDataCapsule{.streamId = msd.streamId,
-                                              .maximumStreamData = msd.maxData},
-                       protocol);
-}
+    WtStreamManager::MaxStreamData msd) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtEventVisitor::operator()(
-    WtStreamManager::MaxStreamsBidi ms) const noexcept {
-  XLOG(DBG6) << kWtEventVisitor << " msd.maxStreamsBidi=" << ms.maxStreams;
-  writeWTMaxStreams(egress,
-                    WTMaxStreamsCapsule{.maximumStreams = ms.maxStreams},
-                    /*isBidi=*/true,
-                    protocol);
-}
+    WtStreamManager::MaxStreamsBidi ms) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtEventVisitor::operator()(
-    WtStreamManager::MaxStreamsUni ms) const noexcept {
-  XLOG(DBG6) << kWtEventVisitor << " msd.maxStreamsUni=" << ms.maxStreams;
-  writeWTMaxStreams(egress,
-                    WTMaxStreamsCapsule{.maximumStreams = ms.maxStreams},
-                    /*isBidi=*/false,
-                    protocol);
-}
+    WtStreamManager::MaxStreamsUni ms) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtEventVisitor::operator()(WtStreamManager::DrainSession) const noexcept {
-  XLOG(DBG6) << kWtEventVisitor << " ds";
-  writeDrainWebTransportSession(egress);
-}
+void WtEventVisitor::operator()(WtStreamManager::DrainSession) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtEventVisitor::operator()(WtStreamManager::CloseSession cs) noexcept {
-  XLOG(DBG6) << kWtEventVisitor << " cs.err=" << cs.err << " cs.msg=" << cs.msg;
-  sessionClosed = true;
-  writeCloseWebTransportSession(
-      egress,
-      CloseWebTransportSessionCapsule{.applicationErrorCode = uint32_t(cs.err),
-                                      .applicationErrorMessage =
-                                          std::move(cs.msg)});
-}
+void WtEventVisitor::operator()(WtStreamManager::CloseSession cs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // WtCapsuleCallback
-void WtCapsuleCallback::onPadding(PaddingCapsule) noexcept {
-}
+void WtCapsuleCallback::onPadding(PaddingCapsule) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onResetStream(WTResetStreamCapsule c) noexcept {
-  XLOG(DBG6) << __func__ << "; id=" << c.streamId
-             << "; err=" << c.appProtocolErrorCode;
-  sm_.onResetStream(
-      WtStreamManager::ResetStream{.streamId = c.streamId,
-                                   .err = c.appProtocolErrorCode,
-                                   .reliableSize = c.reliableSize});
-}
+void WtCapsuleCallback::onResetStream(WTResetStreamCapsule c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onStopSending(WTStopSendingCapsule c) noexcept {
-  XLOG(DBG6) << __func__ << "; id=" << c.streamId
-             << "; err=" << c.appProtocolErrorCode;
-  sm_.onStopSending(WtStreamManager::StopSending{
-      .streamId = c.streamId, .err = c.appProtocolErrorCode});
-}
+void WtCapsuleCallback::onStopSending(WTStopSendingCapsule c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onStream(WTStreamCapsule c) noexcept {
-  XLOG(DBG6) << __func__ << "; id=" << c.streamId;
-  if (auto* rh = sm_.getOrCreateIngressHandle(c.streamId)) {
-    sm_.enqueue(*rh, {std::move(c.streamData), c.fin});
-  }
-}
+void WtCapsuleCallback::onStream(WTStreamCapsule c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onMaxData(WTMaxDataCapsule c) noexcept {
-  XLOG(DBG6) << __func__ << "; offset=" << c.maximumData;
-  sm_.onMaxData(WtStreamManager::MaxConnData{.maxData = c.maximumData});
-}
+void WtCapsuleCallback::onMaxData(WTMaxDataCapsule c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onMaxStreamData(WTMaxStreamDataCapsule c) noexcept {
-  XLOG(DBG6) << __func__ << "; id=" << c.streamId
-             << "; offset=" << c.maximumStreamData;
-  sm_.onMaxData(
-      WtStreamManager::MaxStreamData{{c.maximumStreamData}, c.streamId});
-}
+void WtCapsuleCallback::onMaxStreamData(WTMaxStreamDataCapsule c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onMaxStreamsBidi(WTMaxStreamsCapsule c) noexcept {
-  XLOG(DBG6) << __func__ << "; max=" << c.maximumStreams;
-  bool wasAvail = sm_.canCreateBidi();
-  sm_.onMaxStreams(WtStreamManager::MaxStreamsBidi{c.maximumStreams});
-  if (!wasAvail && sm_.canCreateBidi()) {
-    wtSess_.onBidiStreamCreditAvail();
-  }
-}
+void WtCapsuleCallback::onMaxStreamsBidi(WTMaxStreamsCapsule c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onMaxStreamsUni(WTMaxStreamsCapsule c) noexcept {
-  XLOG(DBG6) << __func__ << "; max=" << c.maximumStreams;
-  bool wasAvail = sm_.canCreateUni();
-  sm_.onMaxStreams(WtStreamManager::MaxStreamsUni{c.maximumStreams});
-  if (!wasAvail && sm_.canCreateUni()) {
-    wtSess_.onUniStreamCreditAvail();
-  }
-}
+void WtCapsuleCallback::onMaxStreamsUni(WTMaxStreamsCapsule c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onDataBlocked(WTDataBlockedCapsule) noexcept {
-  XLOG(DBG6) << __func__;
-}
+void WtCapsuleCallback::onDataBlocked(WTDataBlockedCapsule) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtCapsuleCallback::onStreamDataBlocked(
-    WTStreamDataBlockedCapsule) noexcept {
-  XLOG(DBG6) << __func__;
-}
+    WTStreamDataBlockedCapsule) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onStreamsBlockedBidi(WTStreamsBlockedCapsule) noexcept {
-  XLOG(DBG6) << __func__;
-}
+void WtCapsuleCallback::onStreamsBlockedBidi(WTStreamsBlockedCapsule) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onStreamsBlockedUni(WTStreamsBlockedCapsule) noexcept {
-  XLOG(DBG6) << __func__;
-}
+void WtCapsuleCallback::onStreamsBlockedUni(WTStreamsBlockedCapsule) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onDatagram(DatagramCapsule dgram) noexcept {
-  XLOG(DBG6) << __func__;
-  wtSess_.onDatagram(std::move(dgram.httpDatagramPayload));
-}
+void WtCapsuleCallback::onDatagram(DatagramCapsule dgram) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtCapsuleCallback::onCloseSession(
-    CloseWebTransportSessionCapsule c) noexcept {
-  XLOG(DBG6) << __func__ << "; err=" << c.applicationErrorCode
-             << "; c.msg=" << c.applicationErrorMessage;
-  sm_.onCloseSession(WtStreamManager::CloseSession{
-      .err = c.applicationErrorCode, .msg = c.applicationErrorMessage});
-}
+    CloseWebTransportSessionCapsule c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtCapsuleCallback::onDrainSession(
-    DrainWebTransportSessionCapsule) noexcept {
-  XLOG(DBG6) << __func__;
-  sm_.onDrainSession(WtStreamManager::DrainSession{});
-}
+    DrainWebTransportSessionCapsule) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void WtCapsuleCallback::onCapsule(uint64_t capsuleType,
-                                  uint64_t capsuleLength) noexcept {
-  XLOG(DBG7) << __func__ << "; capsuleType=" << capsuleType
-             << "; capsuleLength=" << capsuleLength;
-}
+                                  uint64_t capsuleLength) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtCapsuleCallback::onConnectionError(CapsuleCodec::ErrorCode) noexcept {
-  XLOG(DBG6) << __func__;
-  sm_.onCloseSession(
-      WtStreamManager::CloseSession{.err = 0, .msg = "onConnectionError"});
-}
+void WtCapsuleCallback::onConnectionError(CapsuleCodec::ErrorCode) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-NotifyPeerStreamsGuard::~NotifyPeerStreamsGuard() noexcept {
-  auto peerIds = std::move(cb.peerStreams);
-  for (auto id : peerIds) {
-    VLOG(6) << "new peer wt stream id=" << id;
-    auto handle = sm.getOrCreateBidiHandle(id);
-    if (handle.writeHandle) { // write handle iff bidi stream
-      wtHandler.onNewBidiStream(handle);
-    } else if (handle.readHandle) {
-      wtHandler.onNewUniStream(handle.readHandle);
-    }
-  }
-}
+NotifyPeerStreamsGuard::~NotifyPeerStreamsGuard() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtSessionBase::WtSessionBase(folly::EventBase* evb,
                              WtStreamManager& sm) noexcept
     : evb_{evb},
       sm_{sm},
       awaitUniCredit_{makeEmptyPromise()},
-      awaitBidiCredit_{makeEmptyPromise()} {
-}
+      awaitBidiCredit_{makeEmptyPromise()} { __builtin_trap() /* STUB: not implemented */; }
 
-WtExpected<StreamWriteHandle*>::Type WtSessionBase::createUniStream() noexcept {
-  if (auto* res = sm_.createEgressHandle()) {
-    return res;
-  }
-  return folly::makeUnexpected(WtErrCode::STREAM_CREATION_ERROR);
-}
+WtExpected<StreamWriteHandle*>::Type WtSessionBase::createUniStream() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-WtExpected<BidiStreamHandle>::Type WtSessionBase::createBidiStream() noexcept {
-  auto res = sm_.createBidiHandle();
-  if (res.readHandle || res.writeHandle) {
-    XCHECK(res.readHandle && res.writeHandle);
-    return BidiStreamHandle{res.readHandle, res.writeHandle};
-  }
-  return folly::makeUnexpected(WtErrCode::STREAM_CREATION_ERROR);
-}
+WtExpected<BidiStreamHandle>::Type WtSessionBase::createBidiStream() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-folly::SemiFuture<folly::Unit> WtSessionBase::awaitUniStreamCredit() noexcept {
-  if (sm_.canCreateUni()) {
-    return folly::makeSemiFuture();
-  }
-  auto [p, f] = folly::makePromiseContract<folly::Unit>();
-  awaitUniCredit_ = std::move(p);
-  return std::move(f);
-}
+folly::SemiFuture<folly::Unit> WtSessionBase::awaitUniStreamCredit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-folly::SemiFuture<folly::Unit> WtSessionBase::awaitBidiStreamCredit() noexcept {
-  if (sm_.canCreateBidi()) {
-    return folly::makeSemiFuture();
-  }
-  auto [p, f] = folly::makePromiseContract<folly::Unit>();
-  awaitBidiCredit_ = std::move(p);
-  return std::move(f);
-}
+folly::SemiFuture<folly::Unit> WtSessionBase::awaitBidiStreamCredit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::SemiFuture<StreamData>>::Type WtSessionBase::readStreamData(
-    StreamId id) noexcept {
-  if (auto* rh = sm_.getBidiHandle(id).readHandle) {
-    return rh->readStreamData();
-  }
-  return folly::makeUnexpected(WtErrCode::INVALID_STREAM_ID);
-}
+    StreamId id) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<FCState>::Type WtSessionBase::writeStreamData(
     StreamId id,
     IoBufPtr data,
     bool fin,
-    ByteEventCallback* byteEventCallback) noexcept {
-  if (auto* wh = sm_.getBidiHandle(id).writeHandle) {
-    return wh->writeStreamData(std::move(data), fin, byteEventCallback);
-  }
-  return folly::makeUnexpected(WtErrCode::INVALID_STREAM_ID);
-}
+    ByteEventCallback* byteEventCallback) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::Unit>::Type WtSessionBase::resetStream(
-    StreamId id, uint32_t error) noexcept {
-  if (auto* wh = sm_.getBidiHandle(id).writeHandle) {
-    return wh->resetStream(error);
-  }
-  return folly::makeUnexpected(WtErrCode::INVALID_STREAM_ID);
-}
+    StreamId id, uint32_t error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::Unit>::Type WtSessionBase::setPriority(
-    uint64_t streamId, quic::PriorityQueue::Priority priority) noexcept {
-  return folly::unit;
-}
+    uint64_t streamId, quic::PriorityQueue::Priority priority) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::Unit>::Type WtSessionBase::setPriorityQueue(
-    std::unique_ptr<quic::PriorityQueue>) noexcept {
-  return folly::unit;
-}
+    std::unique_ptr<quic::PriorityQueue>) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::SemiFuture<StreamId>>::Type WtSessionBase::awaitWritable(
-    StreamId id) noexcept {
-  if (auto* wh = sm_.getBidiHandle(id).writeHandle) {
-    return wh->awaitWritable();
-  }
-  return folly::makeUnexpected(WtErrCode::INVALID_STREAM_ID);
-}
+    StreamId id) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::Unit>::Type WtSessionBase::stopSending(
-    StreamId id, uint32_t error) noexcept {
-  if (auto* rh = sm_.getBidiHandle(id).readHandle) {
-    return rh->stopSending(error);
-  }
-  return folly::makeUnexpected(WtErrCode::INVALID_STREAM_ID);
-}
+    StreamId id, uint32_t error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::Unit>::Type WtSessionBase::sendDatagram(
-    IoBufPtr datagram) noexcept {
-  datagrams_.egress.push_back(std::move(datagram));
-  return folly::unit;
-}
+    IoBufPtr datagram) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-quic::TransportInfo WtSessionBase::getTransportInfo() const noexcept {
-  return quic::TransportInfo{};
-}
+quic::TransportInfo WtSessionBase::getTransportInfo() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::Unit>::Type WtSessionBase::closeSession(
-    folly::Optional<uint32_t> error) noexcept {
-  sm_.shutdown(
-      WtStreamManager::CloseSession{error.value_or(0), "closeSession"});
-  return folly::unit;
-}
+    folly::Optional<uint32_t> error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtSessionBase::onBidiStreamCreditAvail() noexcept {
-  if (auto p = resetPromise(awaitBidiCredit_); p.valid()) {
-    p.setValue();
-  }
-}
+void WtSessionBase::onBidiStreamCreditAvail() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtSessionBase::onUniStreamCreditAvail() noexcept {
-  if (auto p = resetPromise(awaitUniCredit_); p.valid()) {
-    p.setValue();
-  }
-}
+void WtSessionBase::onUniStreamCreditAvail() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::detail

@@ -25,62 +25,20 @@ RequestWorkerThread::RequestWorkerThread(FinishCallback& callback,
                                          folly::EventBase* evb)
     : nextRequestId_(static_cast<uint64_t>(threadId) << requestIdBits),
       callback_(callback),
-      evb_(evb) {
-}
+      evb_(evb) { __builtin_trap() /* STUB: not implemented */; }
 
-RequestWorkerThread::~RequestWorkerThread() {
-  currentRequestWorker_ = nullptr;
-}
+RequestWorkerThread::~RequestWorkerThread() { __builtin_trap() /* STUB: not implemented */; }
 
-uint8_t RequestWorkerThread::getWorkerId() const {
-  return static_cast<uint8_t>(nextRequestId_ >> requestIdBits);
-}
+uint8_t RequestWorkerThread::getWorkerId() const { __builtin_trap() /* STUB: not implemented */; }
 
-uint64_t RequestWorkerThread::nextRequestId() {
-  uint64_t requestId = getRequestWorkerThread()->nextRequestId_;
-  getRequestWorkerThread()->nextRequestId_ =
-      (requestId & ~requestIdMask) | ((requestId + 1) & requestIdMask);
-  return requestId;
-}
+uint64_t RequestWorkerThread::nextRequestId() { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestWorkerThread::flushStats() {
-  CHECK(getEventBase()->isInEventBaseThread());
-  for (auto& p : serviceWorkers_) {
-    p.second->flushStats();
-  }
-}
+void RequestWorkerThread::flushStats() { __builtin_trap() /* STUB: not implemented */; }
 
-void RequestWorkerThread::setup() {
-  CHECK(evb_);
-  evb_->runImmediatelyOrRunInEventBaseThreadAndWait([&]() {
-    sigset_t ss;
+void RequestWorkerThread::setup() { __builtin_trap() /* STUB: not implemented */; }
 
-    // Ignore some signals
-    sigemptyset(&ss);
-    sigaddset(&ss, SIGHUP);
-    sigaddset(&ss, SIGINT);
-    sigaddset(&ss, SIGQUIT);
-    sigaddset(&ss, SIGUSR1);
-    sigaddset(&ss, SIGUSR2);
-    sigaddset(&ss, SIGPIPE);
-    sigaddset(&ss, SIGALRM);
-    sigaddset(&ss, SIGTERM);
-    sigaddset(&ss, SIGCHLD);
-    sigaddset(&ss, SIGIO);
-    PCHECK(pthread_sigmask(SIG_BLOCK, &ss, nullptr) == 0);
+void RequestWorkerThread::forceStop() { __builtin_trap() /* STUB: not implemented */; }
 
-    currentRequestWorker_ = this;
-    callback_.workerStarted(this);
-  });
-}
-
-void RequestWorkerThread::forceStop() {
-  evb_->terminateLoopSoon();
-}
-
-void RequestWorkerThread::cleanup() {
-  LOG(INFO) << "Worker " << unsigned(getWorkerId()) << " in cleanup";
-  callback_.workerFinished(this);
-}
+void RequestWorkerThread::cleanup() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

@@ -29,40 +29,19 @@ HQConnector::HQConnector(Callback* callback,
                          bool useConnectionEndWithErrorCallback)
     : cb_(CHECK_NOTNULL(callback)),
       transactionTimeout_(transactionTimeout),
-      useConnectionEndWithErrorCallback_(useConnectionEndWithErrorCallback) {
-  XLOG(DBG5) << "HQConnector";
-}
+      useConnectionEndWithErrorCallback_(useConnectionEndWithErrorCallback) { __builtin_trap() /* STUB: not implemented */; }
 
-HQConnector::~HQConnector() {
-  XLOG(DBG5) << "~HQConnector";
-  reset();
-}
+HQConnector::~HQConnector() { __builtin_trap() /* STUB: not implemented */; }
 
-std::chrono::microseconds HQConnector::timeElapsed() {
-  if (timePointInitialized(connectStart_)) {
-    return microsecondsSince(connectStart_);
-  }
-  return std::chrono::microseconds(0);
-}
+std::chrono::microseconds HQConnector::timeElapsed() { __builtin_trap() /* STUB: not implemented */; }
 
-void HQConnector::reset() {
-  XLOG(DBG5) << "reset";
-  if (session_) {
-    // This destroys the session
-    session_->dropConnection();
-    session_ = nullptr;
-  }
-}
+void HQConnector::reset() { __builtin_trap() /* STUB: not implemented */; }
 
 void HQConnector::setTransportSettings(
-    quic::TransportSettings transportSettings) {
-  transportSettings_ = transportSettings;
-}
+    quic::TransportSettings transportSettings) { __builtin_trap() /* STUB: not implemented */; }
 
 void HQConnector::setQuicPskCache(
-    std::shared_ptr<quic::QuicPskCache> quicPskCache) {
-  quicPskCache_ = std::move(quicPskCache);
-}
+    std::shared_ptr<quic::QuicPskCache> quicPskCache) { __builtin_trap() /* STUB: not implemented */; }
 
 void HQConnector::connect(
     folly::EventBase* eventBase,
@@ -76,79 +55,10 @@ void HQConnector::connect(
     std::shared_ptr<quic::QLogger> qLogger,
     std::shared_ptr<quic::LoopDetectorCallback> quicLoopDetectorCallback,
     std::shared_ptr<quic::QuicTransportStatsCallback>
-        quicTransportStatsCallback) {
-  XLOG(DBG5) << "connect, timeout=" << connectTimeout.count() << "ms";
-  DCHECK(!isBusy());
-  auto qEvb = std::make_shared<quic::FollyQuicEventBase>(eventBase);
-  auto sock = std::make_unique<quic::FollyQuicAsyncUDPSocket>(qEvb);
-  auto quicClient = quic::QuicClientTransport::newClient(
-      std::move(qEvb),
-      std::move(sock),
-      quic::FizzClientQuicHandshakeContext::Builder()
-          .setFizzClientContext(fizzContext)
-          .setCertificateVerifier(std::move(verifier))
-          .setPskCache(quicPskCache_)
-          .build(),
-      useConnectionEndWithErrorCallback_);
-  quicClient->setHostname(sni.value_or(connectAddr.getAddressStr()));
-  quicClient->addNewPeerAddress(
-      quic::fromFollySocketAddress<quic::SocketAddress>(connectAddr));
-  if (localAddr.hasValue()) {
-    quicClient->setLocalAddress(
-        quic::fromFollySocketAddress<quic::SocketAddress>(*localAddr));
-  }
-  quicClient->setCongestionControllerFactory(
-      std::make_shared<quic::DefaultCongestionControllerFactory>());
-  quicClient->setTransportStatsCallback(std::move(quicTransportStatsCallback));
+        quicTransportStatsCallback) { __builtin_trap() /* STUB: not implemented */; }
 
-  // Always use connected UDP sockets
-  transportSettings_.connectUDP = true;
-  quicClient->setTransportSettings(transportSettings_);
-  auto earlyDataHandler = transportSettings_.attemptEarlyData
-                              ? std::make_unique<H3EarlyDataHandler>()
-                              : nullptr;
-  quicClient->setEarlyDataAppParamsHandler(earlyDataHandler.get());
-  if (!quicVersions_.empty()) {
-    quicClient->setSupportedVersions(quicVersions_);
-  }
-  quicClient->setQLogger(std::move(qLogger));
-  quicClient->setLoopDetectorCallback(std::move(quicLoopDetectorCallback));
-  quicClient->setSocketOptions(socketOptions);
-  session_ = new proxygen::HQUpstreamSession(transactionTimeout_,
-                                             connectTimeout,
-                                             nullptr, // controller
-                                             wangle::TransportInfo(),
-                                             nullptr); // InfoCallback
+void HQConnector::onReplaySafe() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  session_->setSocket(quicClient);
-  session_->setConnectCallback(this);
-  if (h3Settings_) {
-    session_->setEgressSettings(*h3Settings_);
-  }
-  session_->setEarlyDataHandler(std::move(earlyDataHandler));
-  session_->startNow();
-
-  VLOG(4) << "connecting to " << connectAddr.describe();
-  connectStart_ = getCurrentTime();
-  quicClient->start(session_, session_);
-}
-
-void HQConnector::onReplaySafe() noexcept {
-  CHECK(session_);
-  if (cb_) {
-    auto session = session_;
-    session_ = nullptr;
-    cb_->connectSuccess(session);
-  }
-}
-
-void HQConnector::connectError(quic::QuicError error) noexcept {
-  XLOG(DBG4) << "connectError, error=" << error.code;
-  CHECK(session_);
-  reset();
-  if (cb_) {
-    cb_->connectError(error.code);
-  }
-}
+void HQConnector::connectError(quic::QuicError error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

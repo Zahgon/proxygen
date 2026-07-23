@@ -14,30 +14,14 @@ using DNSAnswer = DNSResolver::Answer;
 using DNSAnswers = std::vector<DNSAnswer>;
 
 namespace {
-static bool isDNSAnswer(const DNSAnswer& a) {
-  return (a.type == DNSAnswer::AT_ADDRESS || a.type == DNSAnswer::AT_NAME);
-}
+static bool isDNSAnswer(const DNSAnswer& a) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 // public
-void NaiveResolutionCallback::resolutionSuccess(DNSAnswers answers) noexcept {
-  folly::exception_wrapper ex;
-
-  bool have_answer = std::any_of(answers.begin(), answers.end(), isDNSAnswer);
-  if (!have_answer) {
-    auto err = DNSResolver::makeNoNameException();
-    ex = std::move(err);
-  }
-
-  handler_(std::move(answers), std::move(ex));
-  delete this;
-}
+void NaiveResolutionCallback::resolutionSuccess(DNSAnswers answers) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // public
 void NaiveResolutionCallback::resolutionError(
-    const folly::exception_wrapper& exp) noexcept {
-  handler_({}, std::move(exp));
-  delete this;
-}
+    const folly::exception_wrapper& exp) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

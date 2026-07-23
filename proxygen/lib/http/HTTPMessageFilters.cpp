@@ -10,39 +10,8 @@
 
 namespace proxygen {
 
-void HTTPMessageFilter::pause() noexcept {
-  if (nextElementIsPaused_) {
-    return;
-  }
+void HTTPMessageFilter::pause() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  nextElementIsPaused_ = true;
-
-  if (prev_.index() == 0) {
-    auto prev = std::get<HTTPMessageFilter*>(prev_);
-    if (prev) {
-      prev->pause();
-    }
-  } else {
-    auto prev = std::get<HTTPSink*>(prev_);
-    if (prev) {
-      prev->pauseIngress();
-    }
-  }
-}
-
-void HTTPMessageFilter::resume(uint64_t offset) noexcept {
-  nextElementIsPaused_ = false;
-  if (prev_.index() == 0) {
-    auto prev = std::get<HTTPMessageFilter*>(prev_);
-    if (prev) {
-      prev->resume(offset);
-    }
-  } else {
-    auto prev = std::get<HTTPSink*>(prev_);
-    if (prev) {
-      prev->resumeIngress();
-    }
-  }
-}
+void HTTPMessageFilter::resume(uint64_t offset) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

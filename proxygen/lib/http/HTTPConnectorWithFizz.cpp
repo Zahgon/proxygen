@@ -23,71 +23,7 @@ void HTTPConnectorWithFizz::connectFizz(
     const folly::SocketOptionMap& socketOptions,
     const folly::SocketAddress& bindAddr,
     folly::Optional<std::string> sni,
-    folly::Optional<std::string> pskIdentity) {
-  DCHECK(!isBusy());
-  transportInfo_ = wangle::TransportInfo();
-  transportInfo_.secure = true;
+    folly::Optional<std::string> pskIdentity) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto fizzClient = new AsyncFizzClient(eventBase, context);
-  socket_.reset(fizzClient);
-
-  connectStart_ = getCurrentTime();
-  cb_->preConnect(fizzClient);
-  fizzClient->connect(connectAddr,
-                      this,
-                      std::move(verifier),
-                      std::move(sni),
-                      std::move(pskIdentity),
-                      std::move(totalTimeout),
-                      std::move(tcpConnectTimeout),
-                      socketOptions,
-                      bindAddr);
-}
-
-void HTTPConnectorWithFizz::connectSuccess() noexcept {
-  if (!cb_) {
-    return;
-  }
-
-  auto transport = socket_->getUnderlyingTransport<AsyncFizzClient>();
-
-  if (!transport) {
-    // Not a fizz socket, fall back to the parent one.
-    HTTPConnector::connectSuccess();
-    return;
-  }
-
-  folly::SocketAddress localAddress, peerAddress;
-  socket_->getLocalAddress(&localAddress);
-  socket_->getPeerAddress(&peerAddress);
-
-  transportInfo_.acceptTime = getCurrentTime();
-  transportInfo_.appProtocol =
-      std::make_shared<std::string>(transport->getApplicationProtocol());
-  transportInfo_.sslSetupTime = millisecondsSince(connectStart_);
-  auto negotiatedCipher = transport->getState().cipher();
-  transportInfo_.sslCipher =
-      negotiatedCipher
-          ? std::make_shared<std::string>(fizz::toString(*negotiatedCipher))
-          : nullptr;
-  auto version = transport->getState().version();
-  transportInfo_.sslVersion = version ? static_cast<int>(version.value()) : 0;
-  auto pskType =
-      transport->getState().pskType().value_or(fizz::PskType::NotAttempted);
-  transportInfo_.sslResume = pskType == fizz::PskType::Resumption
-                                 ? wangle::SSLResumeEnum::RESUME_TICKET
-                                 : wangle::SSLResumeEnum::HANDSHAKE;
-  transportInfo_.securityType = transport->getSecurityProtocol();
-  std::unique_ptr<HTTPCodec> codec = httpCodecFactory_->getCodec(
-      socket_->getApplicationProtocol(), TransportDirection::UPSTREAM, true);
-  auto* session = new HTTPUpstreamSession(timeout_,
-                                          std::move(socket_),
-                                          localAddress,
-                                          peerAddress,
-                                          std::move(codec),
-                                          transportInfo_,
-                                          nullptr);
-
-  cb_->connectSuccess(session);
-}
+void HTTPConnectorWithFizz::connectSuccess() noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen

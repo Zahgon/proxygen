@@ -23,111 +23,27 @@ constexpr auto USES = "uses";
 namespace proxygen {
 PersistentQuicPskCache::PersistentQuicPskCache(
     const std::string& filename, wangle::PersistentCacheConfig config)
-    : cache_(filename, std::move(config)) {
-}
+    : cache_(filename, std::move(config)) { __builtin_trap() /* STUB: not implemented */; }
 
-void PersistentQuicPskCache::setMaxPskUses(size_t maxUses) {
-  maxPskUses_ = maxUses;
-}
+void PersistentQuicPskCache::setMaxPskUses(size_t maxUses) { __builtin_trap() /* STUB: not implemented */; }
 
 quic::Optional<size_t> PersistentQuicPskCache::getPskUses(
-    const std::string& identity) {
-  auto cachedPsk = cache_.get(identity);
-  if (cachedPsk) {
-    return cachedPsk->uses;
-  }
-  return std::nullopt;
-}
+    const std::string& identity) { __builtin_trap() /* STUB: not implemented */; }
 
 quic::Optional<quic::QuicCachedPsk> PersistentQuicPskCache::getPsk(
-    const std::string& identity) {
-  auto cachedPsk = cache_.get(identity);
-  if (!cachedPsk) {
-    return std::nullopt;
-  }
-  try {
-    quic::QuicCachedPsk quicCachedPsk;
-    fizz::Error err;
-    FIZZ_THROW_ON_ERROR(
-        fizz::client::deserializePsk(quicCachedPsk.cachedPsk,
-                                     err,
-                                     fizz::openssl::certificateSerializer(),
-                                     folly::ByteRange(cachedPsk->fizzPsk)),
-        err);
-
-    auto buf = folly::IOBuf::wrapBuffer(cachedPsk->quicParams.data(),
-                                        cachedPsk->quicParams.length());
-    folly::io::Cursor cursor(buf.get());
-    quic::readCachedServerTransportParameters(cursor,
-                                              quicCachedPsk.transportParams);
-
-    std::unique_ptr<folly::IOBuf> appParams;
-    fizz::detail::readBuf<uint16_t>(appParams, cursor);
-    quicCachedPsk.appParams = appParams->to<std::string>();
-
-    cachedPsk->uses++;
-    if (maxPskUses_ != 0 && cachedPsk->uses >= maxPskUses_) {
-      cache_.remove(identity);
-    } else {
-      cache_.put(identity, *cachedPsk);
-    }
-    return std::move(quicCachedPsk);
-  } catch (const std::exception& ex) {
-    LOG(ERROR) << "Error deserializing PSK: " << ex.what();
-    cache_.remove(identity);
-    return std::nullopt;
-  }
-}
+    const std::string& identity) { __builtin_trap() /* STUB: not implemented */; }
 
 void PersistentQuicPskCache::putPsk(const std::string& identity,
-                                    quic::QuicCachedPsk quicCachedPsk) {
-  PersistentQuicCachedPsk cachedPsk;
-  fizz::Error err;
-  FIZZ_THROW_ON_ERROR(
-      fizz::client::serializePsk(cachedPsk.fizzPsk,
-                                 err,
-                                 fizz::openssl::certificateSerializer(),
-                                 quicCachedPsk.cachedPsk),
-      err);
+                                    quic::QuicCachedPsk quicCachedPsk) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto quicParams = folly::IOBuf::create(0);
-  folly::io::Appender appender(quicParams.get(), 512);
-  quic::writeCachedServerTransportParameters(quicCachedPsk.transportParams,
-                                             appender);
-
-  FIZZ_THROW_ON_ERROR(
-      fizz::detail::writeBuf<uint16_t>(
-          err,
-          folly::IOBuf::wrapBuffer(folly::StringPiece(quicCachedPsk.appParams)),
-          appender),
-      err);
-  cachedPsk.quicParams = quicParams->to<std::string>();
-  cachedPsk.uses = 0;
-  cache_.put(identity, cachedPsk);
-}
-
-void PersistentQuicPskCache::removePsk(const std::string& identity) {
-  cache_.remove(identity);
-}
+void PersistentQuicPskCache::removePsk(const std::string& identity) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen
 
 namespace folly {
 
 template <>
-dynamic toDynamic(const proxygen::PersistentQuicCachedPsk& cached) {
-  dynamic d = dynamic::object;
-  d[FIZZ_PSK] = cached.fizzPsk;
-  d[QUIC_PARAMS] = cached.quicParams;
-  d[USES] = cached.uses;
-  return d;
-}
+dynamic toDynamic(const proxygen::PersistentQuicCachedPsk& cached) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-proxygen::PersistentQuicCachedPsk convertTo(const dynamic& d) {
-  proxygen::PersistentQuicCachedPsk psk;
-  psk.fizzPsk = d[FIZZ_PSK].asString();
-  psk.quicParams = d[QUIC_PARAMS].asString();
-  psk.uses = folly::to<size_t>(d[USES].asInt());
-  return psk;
-}
+proxygen::PersistentQuicCachedPsk convertTo(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

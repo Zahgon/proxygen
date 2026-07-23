@@ -24,14 +24,8 @@ constexpr auto kTypeStrings = std::to_array<const char*>({
     "SECOND_TO_LAST_PACKET",
 });
 
-std::ostream& operator<<(std::ostream& os, const ByteEvent& be) {
-  os << folly::to<std::string>(
-      "(", kTypeStrings[be.eventType_], ", ", be.byteOffset_, ")");
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const ByteEvent& be) { __builtin_trap() /* STUB: not implemented */; }
 
-int64_t PingByteEvent::getLatency() {
-  return millisecondsSince(pingRequestReceivedTime_).count();
-}
+int64_t PingByteEvent::getLatency() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

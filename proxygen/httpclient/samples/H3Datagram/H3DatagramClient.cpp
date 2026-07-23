@@ -61,95 +61,28 @@ class DatagramClient
   ~DatagramClient() override = default;
 
   explicit DatagramClient(folly::EventBase* evb, H3DatagramAsyncSocket& socket)
-      : folly::AsyncTimeout(evb), evb_(evb), socket_(socket) {
-  }
+      : folly::AsyncTimeout(evb), evb_(evb), socket_(socket) { __builtin_trap() /* STUB: not implemented */; }
 
-  void start() {
-    CHECK(evb_->isInEventBaseThread());
-    try {
-      socket_.connect(SocketAddress(FLAGS_proxy_host, FLAGS_proxy_port));
-    } catch (const std::system_error& e) {
-      LOG(ERROR) << "Failed to connect to " << FLAGS_proxy_host << ":"
-                 << FLAGS_proxy_port << ": " << e.what();
-      return;
-    }
-    socket_.resumeRead(this);
+  void start() { __builtin_trap() /* STUB: not implemented */; }
 
-    sendPing();
-  }
+  void shutdown() { __builtin_trap() /* STUB: not implemented */; }
 
-  void shutdown() {
-    CHECK(evb_->isInEventBaseThread());
-    socket_.pauseRead();
-    socket_.close();
-    closing_ = true;
-  }
+  void sendPing() { __builtin_trap() /* STUB: not implemented */; }
 
-  void sendPing() {
-    if (n_ == 2000) {
-      shutdown();
-      return;
-    }
+  virtual void writePing(std::unique_ptr<folly::IOBuf> buf) { __builtin_trap() /* STUB: not implemented */; }
 
-    scheduleTimeout(1000);
-    writePing(folly::IOBuf::copyBuffer(folly::to<std::string>(n_)));
-  }
-
-  virtual void writePing(std::unique_ptr<folly::IOBuf> buf) {
-    VLOG(2) << "Writing Datagram";
-    auto res =
-        socket_.write(SocketAddress(FLAGS_proxy_host, FLAGS_proxy_port), buf);
-    if (res < 0) {
-      LOG(ERROR) << "Failure to write: errno=" << errno;
-    }
-  }
-
-  void getReadBuffer(void** buf, size_t* len) noexcept override {
-    *buf = buf_.data();
-    *len = buf_.size();
-  }
+  void getReadBuffer(void** buf, size_t* len) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   void onDataAvailable(const folly::SocketAddress& client,
                        size_t len,
                        bool truncated,
-                       OnDataAvailableParams) noexcept override {
-    ++pongRecvd_;
-    VLOG(4) << "Read " << len << " bytes (trun:" << truncated << ") from "
-            << client.describe() << " - " << std::string(buf_.data(), len);
-    auto datagramString = std::string(buf_.data(), len);
-    auto datagramInt = folly::tryTo<uint16_t>(datagramString);
-    if (!datagramInt.hasValue()) {
-      VLOG(2) << "Received Datagram without Integer value. Stopping. len="
-              << datagramString.length();
-      return;
-    }
-    VLOG(2) << "Received Datagram with Integer value (" << (int)*datagramInt
-            << ")";
-    if (*datagramInt >= std::numeric_limits<uint16_t>::max()) {
-      VLOG(2) << "Received Datagram with large Integer value. Stopping";
-      return;
-    }
-    VLOG(2) << "Sending Datagram with Integer value ("
-            << (int)(*datagramInt + 1) << ")";
-    n_ = (int)(*datagramInt + 1);
+                       OnDataAvailableParams) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    scheduleTimeout(1000);
-  }
+  void onReadError(const folly::AsyncSocketException& ex) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void onReadError(const folly::AsyncSocketException& ex) noexcept override {
-    LOG(ERROR) << ex.what();
-  }
+  void onReadClosed() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void onReadClosed() noexcept override {
-    shutdown();
-  }
-
-  void timeoutExpired() noexcept override {
-    LOG(INFO) << "Timeout expired";
-    if (!closing_) {
-      sendPing();
-    }
-  }
+  void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::EventBase* const evb_{nullptr};
@@ -161,51 +94,4 @@ class DatagramClient
 };
 }; // namespace
 
-int main(int argc, char* argv[]) {
-#if FOLLY_HAVE_LIBGFLAGS
-  // Enable glog logging to stderr by default.
-  folly::gflags::SetCommandLineOptionWithMode(
-      "logtostderr", "1", folly::gflags::SET_FLAGS_DEFAULT);
-#endif
-  const folly::Init init(&argc, &argv, false);
-
-  EventBase evb;
-
-  H3DatagramAsyncSocket::Options options;
-  options.mode_ = H3DatagramAsyncSocket::Mode::CLIENT;
-  options.txnTimeout_ = std::chrono::milliseconds(10000);
-  options.connectTimeout_ = std::chrono::milliseconds(500);
-  options.httpRequest_ = std::make_unique<HTTPMessage>();
-
-  options.httpRequest_->setMethod(proxygen::HTTPMethod::CONNECT);
-  options.httpRequest_->setUpgradeProtocol("connect-udp");
-  options.httpRequest_->setSecure(true);
-  if (!FLAGS_masque_template.empty()) {
-    // RFC 9298 Extended CONNECT mode
-    auto target = proxygen::expandConnectUDPTemplate(
-        FLAGS_masque_template, FLAGS_host, FLAGS_port);
-    options.httpRequest_->setURL(target.path);
-    options.httpRequest_->getHeaders().set(proxygen::HTTP_HEADER_HOST,
-                                           target.authority);
-    options.httpRequest_->getHeaders().set("Capsule-Protocol", "?1");
-  } else {
-    options.httpRequest_->setURL(fmt::format("{}:{}", FLAGS_host, FLAGS_port));
-  }
-
-  auto parsedHeaders = CurlService::CurlClient::parseHeaders(FLAGS_headers);
-  parsedHeaders.forEach(
-      [&options](const std::string& name, const std::string& value) {
-        options.httpRequest_->getHeaders().add(name, value);
-      });
-  options.certAndKey_ = std::make_pair(FLAGS_cert, FLAGS_key);
-  options.certVerifier_ = std::make_unique<
-      proxygen::InsecureVerifierDangerousDoNotUseInProduction>();
-  options.maxDatagramSize_ = kMaxReadBufferSize;
-
-  H3DatagramAsyncSocket datagramSocket(&evb, options);
-  DatagramClient client(&evb, datagramSocket);
-  client.start();
-  evb.loop();
-
-  return EXIT_SUCCESS;
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }

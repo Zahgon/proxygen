@@ -17,63 +17,24 @@
 
 namespace proxygen {
 
-Sampling::Sampling(double rate) {
-  updateRate(rate);
-}
+Sampling::Sampling(double rate) { __builtin_trap() /* STUB: not implemented */; }
 
 Sampling::~Sampling() = default;
 
-void Sampling::updateRate(double rate) {
-  CHECK(rate >= 0.0 && rate <= 1.0);
-  rate_ = rate;
-  weight_ = rateToWeight(rate);
-}
+void Sampling::updateRate(double rate) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t Sampling::rateToWeight(double rate) {
-  // we lose some decimals when the sampling fraction is very low
-  uint32_t scaledRate = kErrTolerance * rate;
-  // avoid division by zero
-  if (scaledRate == 0) {
-    return 0;
-  }
-  return kErrTolerance / scaledRate;
-}
+uint32_t Sampling::rateToWeight(double rate) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t Sampling::rateToKey(double rate) {
-  return std::numeric_limits<uint32_t>::max() * rate;
-}
+uint32_t Sampling::rateToKey(double rate) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t Sampling::getIntRate() const {
-  return rateToKey(rate_);
-}
+uint32_t Sampling::getIntRate() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool Sampling::isLucky(uint32_t samplingKey) {
-  return folly::Random::rand32() <= samplingKey;
-}
+bool Sampling::isLucky(uint32_t samplingKey) { __builtin_trap() /* STUB: not implemented */; }
 
-bool Sampling::isLucky(const std::string& key) const {
-  return isLucky(folly::StringPiece(key));
-}
+bool Sampling::isLucky(const std::string& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-bool Sampling::isLucky(const folly::StringPiece key) const {
-  // have a shortcut path for 1 (enabled) and 0 (disabled) as these are
-  // gonna be the most common
-  if (weight_ == 1) {
-    return true;
-  } else if (weight_ == 0) {
-    return false;
-  }
-  // else compute the hash
-  return folly::hash::fnv32_buf_BROKEN(key.data(), key.size()) < getIntRate();
-}
+bool Sampling::isLucky(const folly::StringPiece key) const { __builtin_trap() /* STUB: not implemented */; }
 
-bool Sampling::isLucky() const {
-  // short path for rate = 1.0
-  if (rate_ >= 1.0) {
-    return true;
-  }
-  // roll the dice
-  return folly::Random::randDouble01() < rate_;
-}
+bool Sampling::isLucky() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

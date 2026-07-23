@@ -94,140 +94,74 @@ TLHTTPSessionStats::TLHTTPSessionStats(const std::string& prefix)
                        99,
                        100),
       readsPerLoopExceeded(prefix + "_reads_per_loop_exceeded_limit",
-                           facebook::fb303::SUM) {
-}
+                           facebook::fb303::SUM) { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTransactionOpened() noexcept {
-  txnsOpen.incrementValue(1);
-  txnsOpened.add(1);
-}
+void TLHTTPSessionStats::recordTransactionOpened() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTransactionClosed() noexcept {
-  txnsOpen.incrementValue(-1);
-}
+void TLHTTPSessionStats::recordTransactionClosed() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordSessionReused() noexcept {
-  txnsFromSessionReuse.add(1);
-}
+void TLHTTPSessionStats::recordSessionReused() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordPresendIOSplit() noexcept {
-  presendIoSplit.add(1);
-}
+void TLHTTPSessionStats::recordPresendIOSplit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordPresendExceedLimit() noexcept {
-  presendExceedLimit.add(1);
-}
+void TLHTTPSessionStats::recordPresendExceedLimit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTLBAExceedLimit() noexcept {
-  ttlbaExceedLimit.add(1);
-}
+void TLHTTPSessionStats::recordTTLBAExceedLimit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTLBANotFound() noexcept {
-  ttlbaNotFound.add(1);
-}
+void TLHTTPSessionStats::recordTTLBANotFound() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTLBAReceived() noexcept {
-  ttlbaReceived.add(1);
-}
+void TLHTTPSessionStats::recordTTLBAReceived() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTLBATimeout() noexcept {
-  ttlbaTimeout.add(1);
-}
+void TLHTTPSessionStats::recordTTLBATimeout() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTLBATracked() noexcept {
-  ttlbaTracked.add(1);
-}
+void TLHTTPSessionStats::recordTTLBATracked() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTBTXExceedLimit() noexcept {
-  ttbtxExceedLimit.add(1);
-}
+void TLHTTPSessionStats::recordTTBTXExceedLimit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTBTXReceived() noexcept {
-  ttbtxReceived.add(1);
-}
+void TLHTTPSessionStats::recordTTBTXReceived() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTBTXTimeout() noexcept {
-  ttbtxTimeout.add(1);
-}
+void TLHTTPSessionStats::recordTTBTXTimeout() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTBTXNotFound() noexcept {
-  ttbtxNotFound.add(1);
-}
+void TLHTTPSessionStats::recordTTBTXNotFound() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTTBTXTracked() noexcept {
-  ttbtxTracked.add(1);
-}
+void TLHTTPSessionStats::recordTTBTXTracked() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTransactionsServed(uint64_t num) noexcept {
-  txnsPerSession.add(num);
-}
+void TLHTTPSessionStats::recordTransactionsServed(uint64_t num) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void TLHTTPSessionStats::recordSessionIdleTime(
-    std::chrono::seconds idleTime) noexcept {
-  sessionIdleTime.add(idleTime.count());
-}
+    std::chrono::seconds idleTime) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordTransactionStalled() noexcept {
-  txnsTransactionStalled.add(1);
-}
+void TLHTTPSessionStats::recordTransactionStalled() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordSessionStalled() noexcept {
-  txnsSessionStalled.add(1);
-}
+void TLHTTPSessionStats::recordSessionStalled() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordEgressContentLengthMismatches() noexcept {
-  egressContentLengthMismatches.add(1);
-}
+void TLHTTPSessionStats::recordEgressContentLengthMismatches() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordIngressReqWithTEAndCL() noexcept {
-  ingressReqWithTEAndCL.add(1);
-}
+void TLHTTPSessionStats::recordIngressReqWithTEAndCL() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordIngressGetRequestWithBody() noexcept {
-  ingressGetRequestWithBody.add(1);
-}
+void TLHTTPSessionStats::recordIngressGetRequestWithBody() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordSessionPeriodicPingProbeTimeout() noexcept {
-  sessionPeriodicPingProbeTimeout.add(1);
-}
+void TLHTTPSessionStats::recordSessionPeriodicPingProbeTimeout() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void TLHTTPSessionStats::recordPendingBufferedReadBytes(
-    int64_t amount) noexcept {
-  pendingBufferedReadBytes.incrementValue(amount);
-}
+    int64_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void TLHTTPSessionStats::recordPendingBufferedWriteBytes(
-    int64_t amount) noexcept {
-  pendingBufferedWriteBytes.incrementValue(amount);
-}
+    int64_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void TLHTTPSessionStats::recordControlMsgsInInterval(
-    int64_t quantity) noexcept {
-  ctrlMsgsInInterval.add(quantity);
-}
+    int64_t quantity) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordControlMsgRateLimited() noexcept {
-  ctrlMsgsRateLimited.add(1);
-}
+void TLHTTPSessionStats::recordControlMsgRateLimited() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordHeadersInInterval(int64_t quantity) noexcept {
-  headersInInterval.add(quantity);
-}
+void TLHTTPSessionStats::recordHeadersInInterval(int64_t quantity) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordHeadersRateLimited() noexcept {
-  headersRateLimited.add(1);
-}
+void TLHTTPSessionStats::recordHeadersRateLimited() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordResetsInInterval(int64_t quantity) noexcept {
-  resetsInInterval.add(quantity);
-}
+void TLHTTPSessionStats::recordResetsInInterval(int64_t quantity) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordResetsRateLimited() noexcept {
-  resetsRateLimited.add(1);
-}
+void TLHTTPSessionStats::recordResetsRateLimited() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TLHTTPSessionStats::recordReadPerLoopLimitExceeded() noexcept {
-  readsPerLoopExceeded.add(1);
-}
+void TLHTTPSessionStats::recordReadPerLoopLimitExceeded() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

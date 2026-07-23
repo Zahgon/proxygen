@@ -16,105 +16,34 @@
 namespace proxygen {
 
 // Helpers used to make TraceEventType/TraceFieldType can be used with GLOG
-std::ostream& operator<<(std::ostream& os, TraceEventType eventType) {
-  os << getTraceEventTypeString(eventType);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, TraceEventType eventType) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, TraceFieldType fieldType) {
-  os << getTraceFieldTypeString(fieldType);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, TraceFieldType fieldType) { __builtin_trap() /* STUB: not implemented */; }
 
 TraceEvent::TraceEvent(TraceEventType type, uint32_t parentID)
-    : type_(type), parentID_(parentID) {
-  static std::atomic<uint32_t> counter(0);
-  id_ = counter++;
-}
+    : type_(type), parentID_(parentID) { __builtin_trap() /* STUB: not implemented */; }
 
-void TraceEvent::start(const TimeUtil& tm) {
-  stateFlags_ |= State::STARTED;
-  start_ = tm.now();
-}
+void TraceEvent::start(const TimeUtil& tm) { __builtin_trap() /* STUB: not implemented */; }
 
-void TraceEvent::start(TimePoint startTime) {
-  stateFlags_ |= State::STARTED;
-  start_ = startTime;
-}
+void TraceEvent::start(TimePoint startTime) { __builtin_trap() /* STUB: not implemented */; }
 
-void TraceEvent::end(const TimeUtil& tm) {
-  stateFlags_ |= State::ENDED;
-  end_ = tm.now();
-}
+void TraceEvent::end(const TimeUtil& tm) { __builtin_trap() /* STUB: not implemented */; }
 
-void TraceEvent::end(TimePoint endTime) {
-  stateFlags_ |= State::ENDED;
-  end_ = endTime;
-}
+void TraceEvent::end(TimePoint endTime) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TraceEvent::hasStarted() const {
-  return stateFlags_ & State::STARTED;
-}
+bool TraceEvent::hasStarted() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool TraceEvent::hasEnded() const {
-  return stateFlags_ & State::ENDED;
-}
+bool TraceEvent::hasEnded() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool TraceEvent::readBoolMeta(TraceFieldType key, bool& dest) const {
-  return readMeta(key, dest);
-}
+bool TraceEvent::readBoolMeta(TraceFieldType key, bool& dest) const { __builtin_trap() /* STUB: not implemented */; }
 
-bool TraceEvent::readStrMeta(TraceFieldType key, std::string& dest) const {
-  return readMeta(key, dest);
-}
-bool TraceEvent::addMetaInternal(TraceFieldType key, MetaData&& value) {
-  auto rc = metaData_.emplace(key, value);
+bool TraceEvent::readStrMeta(TraceFieldType key, std::string& dest) const { __builtin_trap() /* STUB: not implemented */; }
+bool TraceEvent::addMetaInternal(TraceFieldType key, MetaData&& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  // replace if key already exist
-  if (!rc.second) {
-    rc.first->second = std::move(value);
-  }
-
-  return rc.second;
-}
-
-std::string TraceEvent::toString() const {
-  std::ostringstream out;
-  int startSinceEpoch = std::chrono::duration_cast<std::chrono::milliseconds>(
-                            start_.time_since_epoch())
-                            .count();
-  int endSinceEpoch = std::chrono::duration_cast<std::chrono::milliseconds>(
-                          end_.time_since_epoch())
-                          .count();
-  out << "TraceEvent(";
-  out << "type='" << getTraceEventTypeString(type_) << "', ";
-  out << "id='" << id_ << "', ";
-  out << "parentID='" << parentID_ << "', ";
-  out << "start='" << startSinceEpoch << "', ";
-  out << "end='" << endSinceEpoch << "', ";
-  out << "metaData='{";
-  auto itr = getMetaDataItr();
-  while (itr.isValid()) {
-    out << getTraceFieldTypeString(itr.getKey()) << ": "
-        << itr.getValueAs<std::string>() << ", ";
-    itr.next();
-  }
-  out << "}')";
-  return out.str();
-}
+std::string TraceEvent::toString() const { __builtin_trap() /* STUB: not implemented */; }
 
 std::string TraceEvent::MetaData::ConvVisitor<std::string>::operator()(
-    const std::vector<std::string>& operand) const {
-  // parse string vector to json string.
-  folly::dynamic data = folly::dynamic::array;
-  for (auto item : operand) {
-    data.push_back(item);
-  }
-  return folly::toJson(data);
-}
+    const std::vector<std::string>& operand) const { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& out, const TraceEvent& event) {
-  out << event.toString();
-  return out;
-}
+std::ostream& operator<<(std::ostream& out, const TraceEvent& event) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen

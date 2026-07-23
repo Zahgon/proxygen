@@ -30,16 +30,8 @@ namespace proxygen {
 
 static folly::Singleton<DNSModule> gDNSModule;
 
-std::shared_ptr<DNSModule> DNSModule::get() {
-  return gDNSModule.try_get();
-}
+std::shared_ptr<DNSModule> DNSModule::get() { __builtin_trap() /* STUB: not implemented */; }
 
-DNSModule::DNSModule() {
-  cacheMaxSize_ = FLAGS_dns_cache_size;
-  cacheClearSize_ = FLAGS_dns_cache_clear_size;
-  staleCacheSizeMultiplier_ = FLAGS_stale_dns_cache_size_multiplier;
-  staleCacheTTLMin_ = FLAGS_stale_cache_ttl_min;
-  staleCacheTTLScale_ = FLAGS_stale_cache_ttl_scale;
-}
+DNSModule::DNSModule() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

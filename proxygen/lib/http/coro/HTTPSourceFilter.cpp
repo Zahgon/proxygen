@@ -10,46 +10,15 @@
 
 namespace proxygen::coro {
 
-HTTPSourceFilter::~HTTPSourceFilter() {
-  if (source_) {
-    source_->stopReading();
-  }
-}
+HTTPSourceFilter::~HTTPSourceFilter() { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<HTTPHeaderEvent> HTTPSourceFilter::readHeaderEventImpl(
-    bool deleteOnDone) {
-  XCHECK(source_);
-  auto event = co_await co_awaitTry(source_->readHeaderEvent());
-  if (event.hasException() || event->eom) {
-    source_ = nullptr;
-    if (heapAllocated_ && deleteOnDone) {
-      delete this;
-    }
-  }
-  co_yield folly::coro::co_result(std::move(event));
-}
+    bool deleteOnDone) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<HTTPBodyEvent> HTTPSourceFilter::readBodyEventImpl(
-    uint32_t max, bool deleteOnDone) {
-  XCHECK(source_);
-  auto event = co_await co_awaitTry(source_->readBodyEvent(max));
-  if (event.hasException() || event->eom) {
-    source_ = nullptr;
-    if (heapAllocated_ && deleteOnDone) {
-      delete this;
-    }
-  }
-  co_yield folly::coro::co_result(std::move(event));
-}
+    uint32_t max, bool deleteOnDone) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPSourceFilter::stopReading(
-    folly::Optional<const HTTPErrorCode> error) noexcept {
-  XCHECK(source_);
-  source_->stopReading(error);
-  source_ = nullptr;
-  if (heapAllocated_) {
-    delete this;
-  }
-}
+    folly::Optional<const HTTPErrorCode> error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

@@ -17,20 +17,9 @@ namespace proxygen {
 
 PlainTextFileCoroServerListGenerator::PlainTextFileCoroServerListGenerator(
     std::string fileName)
-    : FileCoroServerListGenerator(std::move(fileName)) {
-}
+    : FileCoroServerListGenerator(std::move(fileName)) { __builtin_trap() /* STUB: not implemented */; }
 
 std::vector<ServerConfig> PlainTextFileCoroServerListGenerator::parseFile(
-    const std::string& contents) {
-  std::vector<ServerConfig> servers;
-  std::stringstream sstream(contents);
-  std::string line;
-  while (std::getline(sstream, line)) {
-    folly::SocketAddress address;
-    address.setFromHostPort(line);
-    servers.emplace_back(address.getAddressStr(), address);
-  }
-  return servers;
-}
+    const std::string& contents) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

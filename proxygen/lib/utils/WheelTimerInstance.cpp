@@ -17,22 +17,11 @@ namespace proxygen {
 WheelTimerInstance::WheelTimerInstance() = default;
 
 WheelTimerInstance::WheelTimerInstance(folly::HHWheelTimer* timer)
-    : wheelTimerPtr_(timer) {
-  if (timer) {
-    // If you use an external timer with no default timeout set, you will get
-    // a check failed if you attempt to schedule a default timeout.
-    defaultTimeoutMS_ = timer->getDefaultTimeout();
-  }
-}
+    : wheelTimerPtr_(timer) { __builtin_trap() /* STUB: not implemented */; }
 
 WheelTimerInstance::WheelTimerInstance(
     std::chrono::milliseconds defaultTimeoutMS, folly::EventBase* eventBase)
-    : defaultTimeoutMS_(defaultTimeoutMS) {
-  if (!eventBase) {
-    eventBase = folly::EventBaseManager::get()->getEventBase();
-  }
-  wheelTimerPtr_ = &eventBase->timer();
-}
+    : defaultTimeoutMS_(defaultTimeoutMS) { __builtin_trap() /* STUB: not implemented */; }
 
 WheelTimerInstance::WheelTimerInstance(const WheelTimerInstance& timerInstance)
 
@@ -41,45 +30,25 @@ WheelTimerInstance::WheelTimerInstance(const WheelTimerInstance& timerInstance)
 WheelTimerInstance::WheelTimerInstance(
     WheelTimerInstance&& timerInstance) noexcept
     : wheelTimerPtr_(std::move(timerInstance.wheelTimerPtr_)),
-      defaultTimeoutMS_(std::move(timerInstance.defaultTimeoutMS_)) {
-}
+      defaultTimeoutMS_(std::move(timerInstance.defaultTimeoutMS_)) { __builtin_trap() /* STUB: not implemented */; }
 
-std::chrono::milliseconds WheelTimerInstance::getDefaultTimeout() const {
-  return defaultTimeoutMS_;
-}
+std::chrono::milliseconds WheelTimerInstance::getDefaultTimeout() const { __builtin_trap() /* STUB: not implemented */; }
 
-void WheelTimerInstance::setDefaultTimeout(std::chrono::milliseconds timeout) {
-  defaultTimeoutMS_ = timeout;
-}
+void WheelTimerInstance::setDefaultTimeout(std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 void WheelTimerInstance::scheduleTimeout(
     folly::HHWheelTimer::Callback* callback,
-    std::chrono::milliseconds timeout) {
-  if (wheelTimerPtr_) {
-    wheelTimerPtr_->scheduleTimeout(callback, timeout);
-  } else {
-    VLOG(2) << "Ingoring scheduleTimeout on an empty WheelTimerInstance";
-  }
-}
+    std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 void WheelTimerInstance::scheduleTimeout(
-    folly::HHWheelTimer::Callback* callback) {
-  CHECK_GE(defaultTimeoutMS_.count(), 0);
-  scheduleTimeout(callback, defaultTimeoutMS_);
-}
+    folly::HHWheelTimer::Callback* callback) { __builtin_trap() /* STUB: not implemented */; }
 
 WheelTimerInstance& WheelTimerInstance::operator=(const WheelTimerInstance& t) =
     default;
 
 WheelTimerInstance& WheelTimerInstance::operator=(
-    const WheelTimerInstance&& timer) {
-  wheelTimerPtr_ = std::move(timer.wheelTimerPtr_);
-  defaultTimeoutMS_ = std::move(timer.defaultTimeoutMS_);
-  return *this;
-}
+    const WheelTimerInstance&& timer) { __builtin_trap() /* STUB: not implemented */; }
 
-WheelTimerInstance::operator bool() const {
-  return (wheelTimerPtr_ != nullptr);
-}
+WheelTimerInstance::operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

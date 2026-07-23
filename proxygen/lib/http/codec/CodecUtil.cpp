@@ -60,126 +60,26 @@ const std::array<char, 256> CodecUtil::http_tokens = {{
 
 bool CodecUtil::hasGzipAndDeflate(const std::string& value,
                                   bool& hasGzip,
-                                  bool& hasDeflate) {
-  RFC2616::TokenPairVec output;
-  output.reserve(RFC2616::kTokenPairVecDefaultSize);
-  hasGzip = false;
-  hasDeflate = false;
-  RFC2616::parseQvalues(value, output);
-  for (const auto& encodingQ : output) {
-    std::string lower(encodingQ.first.str());
-    folly::toLowerAscii(lower);
-    // RFC says 3 sig figs
-    if (lower == "gzip" && encodingQ.second >= 0.001) {
-      hasGzip = true;
-    } else if (lower == "deflate" && encodingQ.second >= 0.001) {
-      hasDeflate = true;
-    }
-  }
-  return hasGzip && hasDeflate;
-}
+                                  bool& hasDeflate) { __builtin_trap() /* STUB: not implemented */; }
 
 bool CodecUtil::appendHeaders(const HTTPHeaders& inputHeaders,
                               std::vector<compress::Header>& headers,
-                              HTTPHeaderCode headerToCheck) {
-  bool headerToCheckExists = false;
-  // Add the HTTP headers supplied by the caller, but skip
-  // any per-hop headers that aren't supported in HTTP/2.
-  inputHeaders.forEachWithCode([&](HTTPHeaderCode code,
-                                   const std::string& name,
-                                   const std::string& value) {
-    const auto& s_disallowedModernHTTPFields = disallowedModernHTTPFields();
-    if (s_disallowedModernHTTPFields[code] || name.size() == 0 ||
-        name[0] == ':') {
-      DCHECK_GT(name.size(), 0) << "Empty header";
-      DCHECK_NE(name[0], ':') << "Invalid header=" << name;
-      return;
-    }
-    // Note this code will not drop headers named by Connection.  That's the
-    // caller's job
+                              HTTPHeaderCode headerToCheck) { __builtin_trap() /* STUB: not implemented */; }
 
-    // see HTTP/2 spec, 8.1.2
-    DCHECK(name != "TE" || value == "trailers");
-    if ((name.size() > 0 && name[0] != ':') && code != HTTP_HEADER_HOST) {
-      headers.emplace_back(code, name, value);
-    }
-    if (code == headerToCheck) {
-      headerToCheckExists = true;
-    }
-  });
+const std::bitset<256>& CodecUtil::disallowedModernHTTPFields() { __builtin_trap() /* STUB: not implemented */; }
 
-  return headerToCheckExists;
-}
-
-const std::bitset<256>& CodecUtil::disallowedModernHTTPFields() {
-  static const std::bitset<256> s_disallowedModernHTTPFields{[] {
-    std::bitset<256> bs;
-    // HTTP/1.x per-hop headers that have no meaning in HTTP/2
-    bs[HTTP_HEADER_CONNECTION] = true;
-    bs[HTTP_HEADER_HOST] = true;
-    bs[HTTP_HEADER_KEEP_ALIVE] = true;
-    bs[HTTP_HEADER_PROXY_CONNECTION] = true;
-    bs[HTTP_HEADER_TRANSFER_ENCODING] = true;
-    bs[HTTP_HEADER_UPGRADE] = true;
-    bs[HTTP_HEADER_SEC_WEBSOCKET_KEY] = true;
-    bs[HTTP_HEADER_SEC_WEBSOCKET_ACCEPT] = true;
-    return bs;
-  }()};
-  return s_disallowedModernHTTPFields;
-}
-
-std::string CodecUtil::debugString(const HTTPMessage& msg, uint8_t debugLevel) {
-  std::string debug;
-  if (msg.isRequest()) {
-    debug.append(
-        folly::to<std::string>(": URL(",
-                               msg.getURL().size(),
-                               ")",
-                               (debugLevel > 1 ? msg.getURL() : std::string()),
-                               ", "));
-  }
-  return debug;
-}
+std::string CodecUtil::debugString(const HTTPMessage& msg, uint8_t debugLevel) { __builtin_trap() /* STUB: not implemented */; }
 
 std::string CodecUtil::debugString(const HTTPHeaders& headers,
-                                   uint8_t debugLevel) {
-  std::string debug;
-  if (debugLevel > 0) {
-    headers.forEach([&debug, debugLevel](const auto& name, const auto& value) {
-      debug.append(
-          folly::to<std::string>(name,
-                                 "(",
-                                 value.size(),
-                                 ")",
-                                 (debugLevel > 1 ? value : std::string()),
-                                 ", "));
-    });
-  }
-  return debug;
-}
+                                   uint8_t debugLevel) { __builtin_trap() /* STUB: not implemented */; }
 
 void CodecUtil::logIfFieldSectionExceedsPeerMax(
     const HTTPHeaderSize& encodedSize,
     uint32_t maxHeaderListSize,
     std::string debugStr,
     const HTTPHeaders& fields,
-    uint8_t debugLevel) {
-  if (encodedSize.uncompressed > maxHeaderListSize) {
-    // The remote side told us they don't want headers this large, but try
-    // anyways
-    debugStr += CodecUtil::debugString(fields, debugLevel);
-    LOG(ERROR) << "generating HEADERS frame larger than peer maximum nHeaders="
-               << fields.size() << " all headers=" << debugStr;
-  }
-}
+    uint8_t debugLevel) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<folly::IOBuf> CodecUtil::zeroedBuffer(uint16_t size) {
-  // Technically this is 64KiB - 1 byte, but close enough
-  static_assert(std::numeric_limits<decltype(size)>::max() <= 65535);
-  static const std::vector<uint8_t> k64KiBVec(
-      // NOLINTNEXTLINE(facebook-hte-ContextDependentStaticInit)
-      std::numeric_limits<decltype(size)>::max());
-  return folly::IOBuf::wrapBuffer(k64KiBVec.data(), size);
-}
+std::unique_ptr<folly::IOBuf> CodecUtil::zeroedBuffer(uint16_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

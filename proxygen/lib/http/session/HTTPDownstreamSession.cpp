@@ -14,65 +14,17 @@ namespace proxygen {
 
 HTTPDownstreamSession::~HTTPDownstreamSession() = default;
 
-void HTTPDownstreamSession::startNow() {
-  HTTPSession::startNow();
-}
+void HTTPDownstreamSession::startNow() { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPDownstreamSession::setupOnHeadersComplete(HTTPTransaction* txn,
-                                                   HTTPMessage* msg) {
-  VLOG(5) << "setupOnHeadersComplete txn=" << txn << ", id=" << txn->getID()
-          << ", handler=" << txn->getHandler() << ", msg=" << msg;
-  // We need to find a Handler to process the transaction.
-  // Note: The handler is responsible for freeing itself
-  // when it has finished processing the transaction.  The
-  // transaction is responsible for freeing itself when both the
-  // ingress and egress messages have completed (or failed).
-
-  // In the general case, delegate to the handler factory to generate
-  // a handler for the transaction.
-  auto* handler = CHECK_NOTNULL(getController()->getRequestHandler(*txn, msg));
-
-  DestructorGuard dg(this);
-  txn->setHandler(handler);
-}
+                                                   HTTPMessage* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransaction::Handler* HTTPDownstreamSession::getTransactionTimeoutHandler(
-    HTTPTransaction* txn) {
-  return getController()->getTransactionTimeoutHandler(txn, getLocalAddress());
-}
+    HTTPTransaction* txn) { __builtin_trap() /* STUB: not implemented */; }
 
 void HTTPDownstreamSession::onHeadersSent(const HTTPMessage& headers,
-                                          bool codecWasReusable) {
-  if (!codec_->isReusable()) {
-    // If the codec turned unreusable, some thing wrong must have happened.
-    // Basically, the proxy decides the connection is not reusable.
-    // e.g, an error message is being sent with Connection: close
-    if (codecWasReusable) {
-      uint32_t statusCode = headers.getStatusCode();
-      if (statusCode >= 500) {
-        setCloseReason(ConnectionCloseReason::REMOTE_ERROR);
-      } else {
-        if (statusCode >= 400) {
-          setCloseReason(ConnectionCloseReason::ERR_RESP);
-        } else {
-          // should not be here
-          setCloseReason(ConnectionCloseReason::UNKNOWN);
-        }
-      }
-    } else {
-      // shouldn't happen... this case is detected by REQ_NOTREUSABLE
-      setCloseReason(ConnectionCloseReason::UNKNOWN);
-    }
-  }
-}
+                                          bool codecWasReusable) { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPDownstreamSession::allTransactionsStarted() const {
-  for (const auto& txn : transactions_) {
-    if (txn.second.isPushed() && !txn.second.isEgressStarted()) {
-      return false;
-    }
-  }
-  return true;
-}
+bool HTTPDownstreamSession::allTransactionsStarted() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

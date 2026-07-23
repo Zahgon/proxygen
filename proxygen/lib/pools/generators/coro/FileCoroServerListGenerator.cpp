@@ -12,24 +12,9 @@
 namespace proxygen {
 
 FileCoroServerListGenerator::FileCoroServerListGenerator(std::string fileName)
-    : fileName_(std::move(fileName)) {
-}
+    : fileName_(std::move(fileName)) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<std::vector<ServerConfig>>
-FileCoroServerListGenerator::listServers() {
-  VLOG(4) << "Looking up server list from File Handle " << fileName_;
-
-  std::string content;
-  if (!folly::readFile(fileName_.c_str(), content)) {
-    co_yield folly::coro::co_error(
-        std::runtime_error("Error reading file " + fileName_));
-  }
-
-  auto servers = parseFile(content);
-
-  VLOG(4) << "Found " << servers.size() << " usable servers from File "
-          << fileName_;
-  co_return servers;
-}
+FileCoroServerListGenerator::listServers() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

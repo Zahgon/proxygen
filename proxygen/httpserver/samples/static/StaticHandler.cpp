@@ -24,138 +24,24 @@ namespace StaticService {
  * If egress pauses, file reading is also paused.
  */
 
-void StaticHandler::onRequest(std::unique_ptr<HTTPMessage> headers) noexcept {
-  error_ = false;
-  if (headers->getMethod() != HTTPMethod::GET) {
-    ResponseBuilder(downstream_)
-        .status(400, "Bad method")
-        .body("Only GET is supported")
-        .sendWithEOM();
-    return;
-  }
+void StaticHandler::onRequest(std::unique_ptr<HTTPMessage> headers) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  try {
-    // + 1 to kill leading /
-    auto path = std::string(headers->getPathAsStringPiece().subpiece(1));
-    auto safepath = proxygen::SafePath::getPath(path, "./");
+void StaticHandler::readFile(folly::EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
-    file_ = std::make_unique<folly::File>(safepath);
-  } catch (const std::system_error& ex) {
-    ResponseBuilder(downstream_)
-        .status(404, "Not Found")
-        .body(folly::to<std::string>("Could not find ",
-                                     headers->getPathAsStringPiece(),
-                                     " ex=",
-                                     folly::exceptionStr(ex)))
-        .sendWithEOM();
-    return;
-  }
-  ResponseBuilder(downstream_).status(200, "Ok").send();
-  // use a CPU executor since read(2) of a file can block
-  readFileScheduled_ = true;
-  folly::getUnsafeMutableGlobalCPUExecutor()->add(
-      [this, evb = folly::EventBaseManager::get()->getEventBase()] {
-        readFile(evb);
-      });
-}
+void StaticHandler::onEgressPaused() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void StaticHandler::readFile(folly::EventBase* evb) {
-  folly::IOBufQueue buf;
-  while (file_ && !paused_) {
-    // read 4k-ish chunks and foward each one to the client
-    auto data = buf.preallocate(4000, 4000);
-    auto rc = folly::readNoInt(file_->fd(), data.first, data.second);
-    if (rc < 0) {
-      // error
-      VLOG(4) << "Read error=" << rc;
-      file_.reset();
-      evb->runInEventBaseThread([this] {
-        LOG(ERROR) << "Error reading file";
-        downstream_->sendAbort();
-      });
-      break;
-    } else if (rc == 0) {
-      // done
-      file_.reset();
-      VLOG(4) << "Read EOF";
-      evb->runInEventBaseThread([this] {
-        if (!error_) {
-          ResponseBuilder(downstream_).sendWithEOM();
-        }
-      });
-      break;
-    } else {
-      buf.postallocate(rc);
-      evb->runInEventBaseThread([this, body = buf.move()]() mutable {
-        if (!error_) {
-          ResponseBuilder(downstream_).body(std::move(body)).send();
-        }
-      });
-    }
-  }
+void StaticHandler::onEgressResumed() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  // Notify the request thread that we terminated the readFile loop
-  evb->runInEventBaseThread([this] {
-    readFileScheduled_ = false;
-    if (!checkForCompletion() && !paused_) {
-      VLOG(4) << "Resuming deferred readFile";
-      onEgressResumed();
-    }
-  });
-}
+void StaticHandler::onBody(std::unique_ptr<folly::IOBuf> /*body*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void StaticHandler::onEgressPaused() noexcept {
-  // This will terminate readFile soon
-  VLOG(4) << "StaticHandler paused";
-  paused_ = true;
-}
+void StaticHandler::onEOM() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void StaticHandler::onEgressResumed() noexcept {
-  VLOG(4) << "StaticHandler resumed";
-  paused_ = false;
-  // If readFileScheduled_, it will reschedule itself
-  if (!readFileScheduled_ && file_) {
-    readFileScheduled_ = true;
-    folly::getUnsafeMutableGlobalCPUExecutor()->add(
-        [this, evb = folly::EventBaseManager::get()->getEventBase()] {
-          readFile(evb);
-        });
-  } else {
-    VLOG(4) << "Deferred scheduling readFile";
-  }
-}
+void StaticHandler::onUpgrade(UpgradeProtocol /*protocol*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void StaticHandler::onBody(std::unique_ptr<folly::IOBuf> /*body*/) noexcept {
-  // ignore, only support GET
-}
+void StaticHandler::requestComplete() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void StaticHandler::onEOM() noexcept {
-}
+void StaticHandler::onError(ProxygenError /*err*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void StaticHandler::onUpgrade(UpgradeProtocol /*protocol*/) noexcept {
-  // handler doesn't support upgrades
-}
-
-void StaticHandler::requestComplete() noexcept {
-  finished_ = true;
-  paused_ = true;
-  checkForCompletion();
-}
-
-void StaticHandler::onError(ProxygenError /*err*/) noexcept {
-  error_ = true;
-  finished_ = true;
-  paused_ = true;
-  checkForCompletion();
-}
-
-bool StaticHandler::checkForCompletion() {
-  if (finished_ && !readFileScheduled_) {
-    VLOG(4) << "deleting StaticHandler";
-    delete this;
-    return true;
-  }
-  return false;
-}
+bool StaticHandler::checkForCompletion() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace StaticService

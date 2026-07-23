@@ -22,16 +22,8 @@ namespace proxygen {
 static_assert(kErrorMax < 1 << PROXYGEN_ERROR_BITSIZE,
               "ProxygenError overflow");
 
-const char* getErrorString(ProxygenError error) {
-  if (error < kErrorNone || error >= kErrorMax) {
-    return errorStrings[kErrorMax];
-  } else {
-    return errorStrings[error];
-  }
-}
+const char* getErrorString(ProxygenError error) { __builtin_trap() /* STUB: not implemented */; }
 
-const char* getErrorStringByIndex(int i) {
-  return errorStrings[i];
-}
+const char* getErrorStringByIndex(int i) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

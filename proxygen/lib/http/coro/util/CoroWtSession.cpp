@@ -33,143 +33,25 @@ CoroWtSession::CoroWtSession(
       WtSessionBase(evb, sm),
       wtHandler_(std::move(handler)),
       transport_(std::move(transport)),
-      config_(config) {
-}
+      config_(config) { __builtin_trap() /* STUB: not implemented */; }
 
-CoroWtSession::~CoroWtSession() noexcept {
-  cs_.requestCancellation();
-}
+CoroWtSession::~CoroWtSession() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::Unit>::Type CoroWtSession::closeSession(
-    folly::Optional<uint32_t> error) noexcept {
-  cs_.requestCancellation();
-  sm.shutdown(WtStreamManager::CloseSession{.err = error.value_or(0),
-                                            .msg = "closeSession"});
-  return folly::unit;
-}
+    folly::Optional<uint32_t> error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtExpected<folly::Unit>::Type CoroWtSession::sendDatagram(
-    IoBufPtr datagram) noexcept {
-  if (!writeLoopDone_) {
-    std::ignore = WtSessionBase::sendDatagram(std::move(datagram));
-    wtSmEgressCb.waitForEvent.signal(); // wake up write loop
-  }
-  return folly::unit;
-}
+    IoBufPtr datagram) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 using WtCapsuleCallback = proxygen::detail::WtCapsuleCallback;
-folly::coro::Task<void> CoroWtSession::readLoop(Ptr self) {
-  WtCapsuleCallback wtCapsuleCallback{sm, *self};
-  WebTransportCapsuleCodec codec{&wtCapsuleCallback, CodecVersion::H2};
-  folly::IOBufQueue ingressBuf{folly::IOBufQueue::cacheChainLength()};
+folly::coro::Task<void> CoroWtSession::readLoop(Ptr self) { __builtin_trap() /* STUB: not implemented */; }
 
-  while (!sm.isClosed()) {
-    auto readRes =
-        co_await co_awaitTry(transport_->read(ingressBuf,
-                                              /*minReadSize=*/1460,
-                                              /*newAllocationSize=*/4000,
-                                              /*timeout=*/config_.readTimeout));
-    if (readRes.hasException()) {
-      XLOG(DBG4) << __func__ << "; ex=" << readRes.exception();
-      break;
-    }
+folly::coro::Task<void> CoroWtSession::writeLoop(Ptr self) { __builtin_trap() /* STUB: not implemented */; }
 
-    const bool eom = (*readRes == 0);
-    codec.onIngress(ingressBuf.move(), eom);
+void CoroWtSession::start(CoroWtSession::Ptr self) { __builtin_trap() /* STUB: not implemented */; }
 
-    { // handle any new peer streams
-      NotifyPeerStreamsGuard notify{wtSmIngressCb, sm, *wtHandler_};
-    }
-
-    auto ingressDatagrams = moveIngressDatagrams();
-    for (auto& dgram : ingressDatagrams) {
-      wtHandler_->onDatagram(std::move(dgram));
-    }
-
-    if (eom) {
-      break;
-    }
-  }
-  XLOG(DBG4) << "CoroWtSession::readLoop exiting";
-  sm.shutdown(WtStreamManager::CloseSession{.err = 0x00,
-                                            .msg = "stream ingress closed"});
-  readLoopFinished();
-}
-
-folly::coro::Task<void> CoroWtSession::writeLoop(Ptr self) {
-  folly::IOBufQueue egressBuf{folly::IOBufQueue::cacheChainLength()};
-  proxygen::detail::WtEventVisitor eventVisitor{.egress = egressBuf};
-  auto& waitForEventBaton = wtSmEgressCb.waitForEvent;
-
-  while (!eventVisitor.sessionClosed) {
-    // wait for WtStreamManager control events or writable streams
-    XLOG(DBG6) << "waiting for WtStreamManager event";
-    co_await waitForEventBaton.wait();
-    waitForEventBaton.reset();
-
-    XLOG(DBG6) << "received WtStreamManager event";
-    // always write control frames first
-    auto ctrl = sm.moveEvents();
-    for (auto& ev : ctrl) {
-      std::visit(eventVisitor, ev);
-    }
-    // TODO: currently datagrams can indefinitely preempt stream data
-    auto datagrams = moveEgressDatagrams();
-    for (auto& dgram : datagrams) {
-      writeDatagram(egressBuf, DatagramCapsule{std::move(dgram)});
-    }
-
-    auto* wh = sm.nextWritable();
-    while (wh && egressBuf.chainLength() < kMaxWriteSize) {
-      auto id = wh->getID();
-      const auto atMost = kMaxWriteSize - egressBuf.chainLength();
-      auto dequeue = sm.dequeue(*wh, /*atMost=*/atMost);
-      writeWTStream(egressBuf,
-                    WTStreamCapsule{.streamId = id,
-                                    .streamData = std::move(dequeue.data),
-                                    .fin = dequeue.fin});
-      wh = sm.nextWritable();
-    }
-    if (wh) {
-      waitForEventBaton.signal(); // re-signal for remaining streams
-    }
-
-    if (!egressBuf.empty()) {
-      auto writeRes = co_await co_awaitTry(
-          transport_->write(egressBuf, config_.writeTimeout));
-      if (writeRes.hasException()) {
-        XLOG(DBG4) << __func__ << "; ex=" << writeRes.exception();
-        break;
-      }
-    }
-  }
-
-  XLOG(DBG4) << "CoroWtSession::writeLoop exiting";
-  transport_->shutdownWrite();
-  writeLoopFinished();
-  co_return;
-}
-
-void CoroWtSession::start(CoroWtSession::Ptr self) {
-  wtHandler_->onWebTransportSession(self);
-  auto ct = cs_.getToken();
-  auto* eventBase = evb();
-  co_withExecutor(eventBase, co_withCancellation(ct, readLoop(self))).start();
-  co_withExecutor(eventBase, co_withCancellation(ct, writeLoop(self))).start();
-}
-
-void CoroWtSession::writeLoopFinished() noexcept {
-  writeLoopDone_ = true;
-  if (readLoopDone_) {
-    std::exchange(wtHandler_, nullptr)->onSessionEnd(folly::none);
-  }
-}
-void CoroWtSession::readLoopFinished() noexcept {
-  readLoopDone_ = true;
-  if (writeLoopDone_) {
-    std::exchange(wtHandler_, nullptr)->onSessionEnd(folly::none);
-  }
-}
+void CoroWtSession::writeLoopFinished() noexcept { __builtin_trap() /* STUB: not implemented */; }
+void CoroWtSession::readLoopFinished() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Generally speaking, heap allocated HTTPSources are consumer-owned (i.e. when
@@ -186,15 +68,7 @@ void CoroWtSession::readLoopFinished() noexcept {
  *     - If the consumer is not done however, we invoke ::setHeapAllocated
  *       (misnomer/confusing here) to transfer ownership to the consumer.
  */
-void EgressSourcePtrDeleter::operator()(EgressSource* source) noexcept {
-  if (!source->sourceComplete()) {
-    source->setHeapAllocated();
-    source->setCallback(nullptr);
-    source->abort(HTTPErrorCode::CANCEL);
-    return;
-  }
-  std::default_delete<HTTPStreamSource>{}(source);
-}
+void EgressSourcePtrDeleter::operator()(EgressSource* source) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen::coro::detail
 
 namespace {
@@ -203,10 +77,7 @@ using folly::AsyncSocketException;
 using AsyncSocketExceptionType = AsyncSocketException::AsyncSocketExceptionType;
 
 folly::exception_wrapper makeSocketEx(AsyncSocketExceptionType type,
-                                      std::string_view err = "") {
-  return folly::make_exception_wrapper<AsyncSocketException>(type,
-                                                             std::string(err));
-}
+                                      std::string_view err = "") { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Wraps an egress HTTPStreamSource and an ingress HTTPSource (also of concrete
@@ -221,131 +92,46 @@ class HttpSourceTransport : public folly::coro::TransportIf {
                       HTTPSourceHolder&& ingress) noexcept
       : evb_(evb),
         egressSource_(std::move(egressSource)),
-        ingressSource_(std::move(ingress)) {
-    egressSource_->setCallback(&callback_);
-  }
+        ingressSource_(std::move(ingress)) { __builtin_trap() /* STUB: not implemented */; }
 
   ~HttpSourceTransport() noexcept override = default;
 
-  folly::EventBase* getEventBase() noexcept override {
-    return evb_;
-  }
+  folly::EventBase* getEventBase() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::AsyncTransport* getTransport() const noexcept override {
-    return nullptr;
-  }
+  folly::AsyncTransport* getTransport() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   const folly::AsyncTransportCertificate* getPeerCertificate()
-      const noexcept override {
-    return nullptr;
-  }
+      const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   folly::coro::Task<size_t> read(
       folly::IOBufQueue& buf,
       size_t /*minReadSize*/,
       size_t /*newAllocationSize*/,
-      std::chrono::milliseconds timeout) noexcept override {
-    if (std::exchange(deferredEof_, false)) {
-      co_return 0;
-    }
-
-    // read after ingress terminal event is read (i.e. eom or exc) is an error
-    if (!ingressSource_.readable()) {
-      co_yield co_error(makeSocketEx(AsyncSocketExceptionType::INTERNAL_ERROR));
-    }
-
-    ingressSource_.setReadTimeout(timeout);
-    // loop until the first BodyEvent or exc is yielded
-    folly::Try<HTTPBodyEvent> ev{
-        HTTPBodyEvent{/*body=*/nullptr, /*inEOM=*/false}};
-    bool done = false;
-    while (!done) {
-      ev = co_await co_awaitTry(ingressSource_.readBodyEvent());
-      if (ev.hasException()) {
-        co_yield co_error(makeSocketEx(AsyncSocketExceptionType::END_OF_FILE,
-                                       ev.exception().what()));
-      }
-      auto* body = asBodyEv(*ev);
-      done = bool(body) || ev->eom; // loop again if not body event
-    }
-
-    uint64_t len = 0;
-    if (auto* body = asBodyEv(*ev)) {
-      len = body->chainLength();
-      buf.append(body->move()); // ok if nullptr
-    }
-    deferredEof_ = len > 0 && ev->eom;
-    co_return len;
-  }
+      std::chrono::milliseconds timeout) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   folly::coro::Task<folly::Unit> write(folly::IOBufQueue& ioBufQueue,
                                        std::chrono::milliseconds timeout,
                                        folly::WriteFlags,
-                                       WriteInfo* info) noexcept override {
-    if (callback_.ex) {
-      XLOG(DBG4) << "id=" << getId() << "; ex=" << callback_.ex.what();
-      co_yield co_error(makeSocketEx(AsyncSocketExceptionType::NOT_OPEN,
-                                     callback_.ex.what()));
-    }
-    auto bytesAvailable = egressSource_->window().getNonNegativeSize();
-    XLOG(DBG4) << "id=" << getId() << "; bytesAvailable=" << bytesAvailable;
-    if (bytesAvailable == 0) {
-      XLOG(DBG5) << __func__ << " egress blocked";
-      callback_.waitForEgress.reset(); // suspend until egress drained
-    }
-    auto res = co_await callback_.waitForEgress.timedWait(evb_, timeout);
-    if (res == TimedBaton::Status::timedout) {
-      XLOG(DBG6) << "id=" << getId() << "; ingress timeout";
-      co_yield co_error(makeSocketEx(AsyncSocketExceptionType::TIMED_OUT));
-    }
-    if (res == TimedBaton::Status::cancelled) {
-      XLOG(DBG6) << "id=" << getId() << "; cancelled";
-      co_yield co_error(makeSocketEx(AsyncSocketExceptionType::CANCELED));
-    }
-    auto len = ioBufQueue.chainLength();
-    egressSource_->body(ioBufQueue.move(), /*padding=*/0, /*eom=*/false);
-    if (info) {
-      info->bytesWritten = len;
-    }
-    co_return folly::unit;
-  }
+                                       WriteInfo* info) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void close() noexcept override {
-    egressSource_->eom();
-    ingressSource_.setSource(nullptr);
-  }
+  void close() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void shutdownWrite() noexcept override {
-    egressSource_->eom();
-  }
+  void shutdownWrite() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void closeWithReset() noexcept override {
-    egressSource_->abort(HTTPErrorCode::CANCEL);
-    ingressSource_.setSource(nullptr);
-  }
+  void closeWithReset() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   // unimplemented fns
   folly::coro::Task<folly::Unit> write(folly::ByteRange,
                                        std::chrono::milliseconds,
                                        folly::WriteFlags,
-                                       WriteInfo*) noexcept override {
-    XLOG(FATAL) << "not implemented";
-  }
+                                       WriteInfo*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   folly::coro::Task<size_t> read(folly::MutableByteRange,
-                                 std::chrono::milliseconds) noexcept override {
-    XLOG(FATAL) << "not implemented";
-  }
-  folly::SocketAddress getLocalAddress() const noexcept override {
-    XLOG(FATAL) << "not implemented";
-  }
-  folly::SocketAddress getPeerAddress() const noexcept override {
-    XLOG(FATAL) << "not implemented";
-  }
+                                 std::chrono::milliseconds) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  folly::SocketAddress getLocalAddress() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  folly::SocketAddress getPeerAddress() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  uint64_t getId() const {
-    return egressSource_->getID();
-  }
+  uint64_t getId() const { __builtin_trap() /* STUB: not implemented */; }
   folly::EventBase* evb_;
   EgressSourcePtr egressSource_;
   HTTPSourceHolder ingressSource_;
@@ -360,9 +146,6 @@ namespace proxygen::coro::detail {
 std::unique_ptr<folly::coro::TransportIf> makeHttpSourceTransport(
     folly::EventBase* evb,
     EgressSourcePtr&& source,
-    HTTPSourceHolder&& ingress) {
-  return std::make_unique<HttpSourceTransport>(
-      evb, std::move(source), std::move(ingress));
-}
+    HTTPSourceHolder&& ingress) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro::detail

@@ -17,16 +17,9 @@ namespace proxygen {
 
 SignalHandler::SignalHandler(HTTPServer* server)
     : folly::AsyncSignalHandler(EventBaseManager::get()->getEventBase()),
-      server_(server) {
-}
+      server_(server) { __builtin_trap() /* STUB: not implemented */; }
 
-void SignalHandler::install(const std::vector<int>& signals) {
-  for (const int& signal : signals) {
-    registerSignalHandler(signal);
-  }
-}
+void SignalHandler::install(const std::vector<int>& signals) { __builtin_trap() /* STUB: not implemented */; }
 
-void SignalHandler::signalReceived(int /*signum*/) noexcept {
-  server_->stop();
-}
+void SignalHandler::signalReceived(int /*signum*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen

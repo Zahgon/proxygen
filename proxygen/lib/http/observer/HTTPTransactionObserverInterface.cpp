@@ -12,42 +12,27 @@ namespace proxygen {
 
 HTTPTransactionObserverInterface::TxnBytesEvent::Builder&&
 HTTPTransactionObserverInterface::TxnBytesEvent::Builder::setTimestamp(
-    const proxygen::TimePoint& timestampIn) {
-  maybeTimestampRef = timestampIn;
-  return std::move(*this);
-}
+    const proxygen::TimePoint& timestampIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionObserverInterface::TxnBytesEvent::Builder&&
-HTTPTransactionObserverInterface::TxnBytesEvent::Builder::setType(Type typeIn) {
-  type = typeIn;
-  return std::move(*this);
-}
+HTTPTransactionObserverInterface::TxnBytesEvent::Builder::setType(Type typeIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionObserverInterface::TxnBytesEvent::Builder&&
 HTTPTransactionObserverInterface::TxnBytesEvent::Builder::setNumBytes(
-    const size_t numBytesIn) {
-  numBytes = numBytesIn;
-  return std::move(*this);
-}
+    const size_t numBytesIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionObserverInterface::TxnBytesEvent::Builder&&
 HTTPTransactionObserverInterface::TxnBytesEvent::Builder::setHeaders(
-    const HTTPMessage& headersIn) {
-  maybeHeadersRef = headersIn;
-  return std::move(*this);
-}
+    const HTTPMessage& headersIn) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionObserverInterface::TxnBytesEvent
-HTTPTransactionObserverInterface::TxnBytesEvent::Builder::build() && {
-  return TxnBytesEvent(*this);
-}
+HTTPTransactionObserverInterface::TxnBytesEvent::Builder::build() && { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionObserverInterface::TxnBytesEvent::TxnBytesEvent(
     const TxnBytesEvent::BuilderFields& builderFields)
     : timestamp(*CHECK_NOTNULL(builderFields.maybeTimestampRef.get_pointer())),
       type(builderFields.type),
       maybeNumBytes(builderFields.numBytes),
-      maybeHeadersRef(builderFields.maybeHeadersRef) {
-}
+      maybeHeadersRef(builderFields.maybeHeadersRef) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

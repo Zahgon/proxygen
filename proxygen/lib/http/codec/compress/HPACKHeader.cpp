@@ -10,9 +10,6 @@
 
 namespace proxygen {
 
-std::ostream& operator<<(std::ostream& os, const HPACKHeader& h) {
-  os << h.name << ": " << h.value;
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const HPACKHeader& h) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

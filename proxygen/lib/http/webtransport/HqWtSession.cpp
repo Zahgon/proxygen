@@ -14,56 +14,26 @@ using namespace proxygen::detail;
 
 struct H3CapsuleCodecCb final : public WebTransportCapsuleCodec::Callback {
   H3WtSession& wtSess;
-  explicit H3CapsuleCodecCb(H3WtSession& wtSess) : wtSess(wtSess) {
-  }
+  explicit H3CapsuleCodecCb(H3WtSession& wtSess) : wtSess(wtSess) { __builtin_trap() /* STUB: not implemented */; }
 
-  void onMaxData(WTMaxDataCapsule c) noexcept override {
-    VLOG(4) << __func__;
-    wtSess.onConnMaxData({.maxData = c.maximumData});
-  }
-  void onMaxStreamsBidi(WTMaxStreamsCapsule c) noexcept override {
-    VLOG(4) << __func__;
-    wtSess.onMaxStreams(WtStreamManager::MaxStreamsBidi{c.maximumStreams});
-  }
-  void onMaxStreamsUni(WTMaxStreamsCapsule c) noexcept override {
-    VLOG(4) << __func__;
-    wtSess.onMaxStreams(WtStreamManager::MaxStreamsUni{c.maximumStreams});
-  }
-  void onDrainSession(DrainWebTransportSessionCapsule) noexcept override {
-    VLOG(4) << __func__;
-    wtSess.onDrainSession({});
-  }
-  void onCloseSession(CloseWebTransportSessionCapsule c) noexcept override {
-    VLOG(4) << __func__;
-    wtSess.onCloseSession(WtStreamManager::CloseSession{
-        c.applicationErrorCode, std::move(c.applicationErrorMessage)});
-  }
-  void onConnectionError(CapsuleCodec::ErrorCode error) noexcept override {
-    VLOG(4) << __func__;
-    onCloseSession({uint8_t(error), "onConnectionError"});
-  }
+  void onMaxData(WTMaxDataCapsule c) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onMaxStreamsBidi(WTMaxStreamsCapsule c) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onMaxStreamsUni(WTMaxStreamsCapsule c) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onDrainSession(DrainWebTransportSessionCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onCloseSession(CloseWebTransportSessionCapsule c) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onConnectionError(CapsuleCodec::ErrorCode error) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   // ignored callbacks
-  void onMaxStreamData(WTMaxStreamDataCapsule) noexcept override {
-  }
-  void onResetStream(WTResetStreamCapsule) noexcept override {
-  }
-  void onStopSending(WTStopSendingCapsule) noexcept override {
-  }
-  void onStream(WTStreamCapsule) noexcept override {
-  }
-  void onStreamDataBlocked(WTStreamDataBlockedCapsule) noexcept override {
-  }
-  void onStreamsBlockedBidi(WTStreamsBlockedCapsule) noexcept override {
-  }
-  void onStreamsBlockedUni(WTStreamsBlockedCapsule) noexcept override {
-  }
-  void onPadding(PaddingCapsule) noexcept override {
-  }
-  void onDatagram(DatagramCapsule) noexcept override {
-  }
-  void onDataBlocked(WTDataBlockedCapsule) noexcept override {
-  }
+  void onMaxStreamData(WTMaxStreamDataCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onResetStream(WTResetStreamCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onStopSending(WTStopSendingCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onStream(WTStreamCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onStreamDataBlocked(WTStreamDataBlockedCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onStreamsBlockedBidi(WTStreamsBlockedCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onStreamsBlockedUni(WTStreamsBlockedCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onPadding(PaddingCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onDatagram(DatagramCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  void onDataBlocked(WTDataBlockedCapsule) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }; // namespace
@@ -78,8 +48,7 @@ struct WtReadLooper : public WtLooper {
         wtSess_(wtSess),
         wtTxnHandler_(wtTxnHandler),
         codecCb_(wtSess.getH3WtSession()),
-        codec_(&codecCb_, CodecVersion::H3) {
-  }
+        codec_(&codecCb_, CodecVersion::H3) { __builtin_trap() /* STUB: not implemented */; }
   ~WtReadLooper() override = default;
 
  private:
@@ -90,18 +59,7 @@ struct WtReadLooper : public WtLooper {
   WebTransportCapsuleCodec codec_;
 };
 
-void WtReadLooper::runLoopCallback() noexcept {
-  auto [buf, eom] = wtTxnHandler_.moveBufferedIngress();
-  VLOG(4) << "WtReadLooper buf=" << buf.get() << "; eom=" << eom
-          << "; ex=" << wtTxnHandler_.ex_;
-  codec_.onIngress(std::move(buf), eom);
-  const bool ingressDone = eom || wtTxnHandler_.ex_;
-  if (ingressDone) {
-    wtSess_.getH3WtSession().onCloseSession(
-        {WebTransport::kSessionGone, "rx ingress eom"});
-    wtSess_.readsDone();
-  }
-}
+void WtReadLooper::runLoopCallback() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 struct WtWriteLooper
     : public WtLooper
@@ -112,8 +70,7 @@ struct WtWriteLooper
       : WtLooper(evb, Type::Write),
         H3ConnectStreamCallback(buf_),
         wtTxnHandler_(wtTxnHandler),
-        wtSess_(wtSess) {
-  }
+        wtSess_(wtSess) { __builtin_trap() /* STUB: not implemented */; }
   ~WtWriteLooper() override = default;
 
  private:
@@ -126,27 +83,9 @@ struct WtWriteLooper
   folly::IOBufQueue buf_{folly::IOBufQueue::cacheChainLength()};
 };
 
-void WtWriteLooper::onEvent(detail::WtStreamManager::Event&& event) noexcept {
-  H3ConnectStreamCallback::onEvent(std::move(event));
-  schedule();
-}
+void WtWriteLooper::onEvent(detail::WtStreamManager::Event&& event) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtWriteLooper::runLoopCallback() noexcept {
-  // serialize all control frames
-  auto* txn = wtTxnHandler_.txn_;
-  const bool canWrite = !wtSess_.writesDone_ && txn;
-  VLOG(4) << "WtWriteLooper canWrite=" << canWrite;
-  if (!canWrite) {
-    return;
-  }
-  txn->sendBody(buf_.move());
-  // if we've visited CloseSession, send eom & mark writes done
-  if (visitor.sessionClosed) {
-    VLOG(4) << "WtWriteLooper sessionClosed";
-    txn->sendEOM();
-    wtSess_.writesDone();
-  }
-}
+void WtWriteLooper::runLoopCallback() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 HqWtSession::HqWtSession(WtLooper& readLooper,
                          WtLooper& writeLooper,
@@ -160,65 +99,21 @@ HqWtSession::HqWtSession(WtLooper& readLooper,
               std::move(wtHandler),
               wtConfig,
               connectStreamId,
-              cb) {
-}
+              cb) { __builtin_trap() /* STUB: not implemented */; }
 
-void HqWtSession::onHttpError(const HTTPException& err) noexcept {
-  VLOG(4) << __func__ << "; err=" << err.describe();
-  wtSess_.onCloseSession({WebTransport::kInternalError, err.describe()});
-  WtHttpSession::onHttpError(err);
-}
+void HqWtSession::onHttpError(const HTTPException& err) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void HqWtSession::onDone() noexcept {
-  VLOG(4) << __func__;
-  wtSess_.closeSession(folly::none);
-}
+void HqWtSession::onDone() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void HqWtSession::onDatagram(std::unique_ptr<folly::IOBuf> dgram) noexcept {
-  wtSess_.onDatagram(std::move(dgram));
-}
+void HqWtSession::onDatagram(std::unique_ptr<folly::IOBuf> dgram) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void HqWtSession::init(Ptr self,
-                       HttpWtClientCallbackPtr wtClientCallback) noexcept {
-  this->self = std::shared_ptr<WebTransport>(self, &wtSess_);
-  txnHandler_.wtClientCb_ = std::move(wtClientCallback);
-  wtSess_.onWtSession(this->self);
-}
+                       HttpWtClientCallbackPtr wtClientCallback) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /*static*/ auto HqWtSession::make(folly::EventBase* evb,
                                   detail::WtStreamManager::WtConfig wtConfig,
                                   WebTransportHandler::Ptr wtHandler,
                                   std::shared_ptr<quic::QuicSocket> quicSocket,
-                                  uint64_t connectStreamId) -> Ptr {
-  struct Agg {
-    Agg(folly::EventBase* evb,
-        std::shared_ptr<QuicSocket> quicSocket,
-        WebTransportHandler::Ptr wtHandler,
-        WtStreamManager::WtConfig wtConfig,
-        uint64_t connectStreamId) noexcept
-        : hqWtSession(readLooper,
-                      writeLooper,
-                      std::move(quicSocket),
-                      std::move(wtHandler),
-                      wtConfig,
-                      connectStreamId,
-                      writeLooper),
-          readLooper(evb, hqWtSession.txnHandler_, hqWtSession),
-          writeLooper(evb, hqWtSession.txnHandler_, hqWtSession) {
-    }
-    ~Agg() noexcept = default;
-    HqWtSession hqWtSession;
-    WtReadLooper readLooper;
-    WtWriteLooper writeLooper;
-  };
-
-  auto agg = std::make_shared<Agg>(evb,
-                                   std::move(quicSocket),
-                                   std::move(wtHandler),
-                                   wtConfig,
-                                   connectStreamId);
-  // alias
-  return std::shared_ptr<HqWtSession>(agg, &agg->hqWtSession);
-}
+                                  uint64_t connectStreamId) -> Ptr { __builtin_trap() /* STUB: not implemented */; }
 
 }; // namespace proxygen::detail

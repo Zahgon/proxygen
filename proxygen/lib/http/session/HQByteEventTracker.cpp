@@ -16,24 +16,10 @@ class HQTransportByteEvent
  public:
   using TransactionByteEvent::TransactionByteEvent;
 
-  void onByteEvent(quic::ByteEvent byteEvent) override {
-    if (txn_) {
-      switch (byteEvent.type) {
-        case quic::ByteEvent::Type::TX:
-          txn_->onEgressTrackedByteEventTX(*this);
-          break;
-        case quic::ByteEvent::Type::ACK:
-          txn_->onEgressTrackedByteEventAck(*this);
-          break;
-      }
-    }
-    delete this;
-  }
+  void onByteEvent(quic::ByteEvent byteEvent) override { __builtin_trap() /* STUB: not implemented */; }
 
   void onByteEventCanceled(
-      quic::ByteEventCancellation /* cancellation */) override {
-    delete this;
-  }
+      quic::ByteEventCancellation /* cancellation */) override { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace
 
@@ -42,43 +28,8 @@ namespace proxygen {
 HQByteEventTracker::HQByteEventTracker(Callback* callback,
                                        quic::QuicSocket* socket,
                                        quic::StreamId streamId)
-    : ByteEventTracker(callback), socket_(socket), streamId_(streamId) {
-}
+    : ByteEventTracker(callback), socket_(socket), streamId_(streamId) { __builtin_trap() /* STUB: not implemented */; }
 
-void HQByteEventTracker::onByteEventWrittenToSocket(const ByteEvent& event) {
-  // create a ByteEvent
-  const auto& txn = event.getTransaction();
-  const auto& streamOffset = event.getByteOffset();
-  switch (event.eventType_) {
-    case ByteEvent::FIRST_BYTE:
-      [[fallthrough]];
-    case ByteEvent::LAST_BYTE: {
-      // install TX callback
-      {
-        auto cb = new HQTransportByteEvent(
-            streamOffset, event.eventType_, txn, nullptr);
-        auto ret = socket_->registerTxCallback(streamId_, streamOffset, cb);
-        if (ret.hasError()) {
-          // failed to install callback; destroy
-          delete cb;
-        }
-      }
-      // install ACK callback
-      {
-        auto cb = new HQTransportByteEvent(
-            streamOffset, event.eventType_, txn, nullptr);
-        auto ret =
-            socket_->registerDeliveryCallback(streamId_, streamOffset, cb);
-        if (ret.hasError()) {
-          // failed to install callback; destroy
-          delete cb;
-        }
-      }
-      break;
-    }
-    default:
-      break;
-  }
-}
+void HQByteEventTracker::onByteEventWrittenToSocket(const ByteEvent& event) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

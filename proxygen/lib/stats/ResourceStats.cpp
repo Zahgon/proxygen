@@ -13,17 +13,10 @@ namespace proxygen {
 ResourceStats::ResourceStats(std::unique_ptr<Resources> resources)
     : PeriodicStats<ResourceData>(
           new ResourceData(resources->getCurrentData())),
-      resources_(std::move(resources)) {
-}
+      resources_(std::move(resources)) { __builtin_trap() /* STUB: not implemented */; }
 
-ResourceStats::~ResourceStats() {
-  // Stop refreshing on destruction so the function scheduler thread can
-  // not access destructed class members.
-  stopRefresh();
-}
+ResourceStats::~ResourceStats() { __builtin_trap() /* STUB: not implemented */; }
 
-ResourceData* ResourceStats::getNewData() const {
-  return new ResourceData(resources_->getCurrentData());
-}
+ResourceData* ResourceStats::getNewData() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

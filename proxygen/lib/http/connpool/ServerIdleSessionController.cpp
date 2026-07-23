@@ -10,69 +10,15 @@
 
 namespace proxygen {
 
-folly::Future<HTTPSessionBase*> ServerIdleSessionController::getIdleSession() {
-  folly::Promise<HTTPSessionBase*> promise;
-  folly::Future<HTTPSessionBase*> future = promise.getFuture();
-  SessionPool* maxPool = nullptr;
-
-  {
-    std::lock_guard<std::mutex> lock(lock_);
-    maxPool = popBestIdlePool();
-    if (markedForDeath_ || !maxPool || !maxPool->getEventBase()) {
-      return folly::makeFuture<HTTPSessionBase*>(nullptr);
-    }
-  }
-
-  if (maxPool->getEventBase()->isInEventBaseThread()) {
-    LOG(ERROR) << "Idle session already belongs to current thread!";
-    return folly::makeFuture<HTTPSessionBase*>(nullptr);
-  }
-
-  maxPool->getEventBase()->runInEventBaseThread(
-      [this, maxPool, promise = std::move(promise)]() mutable {
-        // Caller (in this case Server::getTransaction()) needs to guarantee
-        // that 'this' still exists.
-        HTTPSessionBase* session =
-            isMarkedForDeath() ? nullptr : maxPool->removeOldestIdleSession();
-        if (session) {
-          session->detachThreadLocals(true);
-        }
-        promise.setValue(session);
-      });
-  return future;
-}
+folly::Future<HTTPSessionBase*> ServerIdleSessionController::getIdleSession() { __builtin_trap() /* STUB: not implemented */; }
 
 void ServerIdleSessionController::addIdleSession(const HTTPSessionBase* session,
-                                                 SessionPool* sessionPool) {
-  std::lock_guard<std::mutex> lock(lock_);
-  if (sessionMap_.find(session) != sessionMap_.end()) {
-    // removeIdleSession should've been called before re-adding
-    LOG(ERROR) << "Session " << session << " already exists!";
-    return;
-  }
-  if (sessionsByIdleAge_.size() < maxIdleCount_) {
-    auto newIt = sessionsByIdleAge_.insert(sessionsByIdleAge_.end(),
-                                           {session, sessionPool});
-    sessionMap_[session] = newIt;
-  }
-}
+                                                 SessionPool* sessionPool) { __builtin_trap() /* STUB: not implemented */; }
 
 void ServerIdleSessionController::removeIdleSession(
-    const HTTPSessionBase* session) {
-  std::lock_guard<std::mutex> lock(lock_);
-  auto it = sessionMap_.find(session);
-  if (it != sessionMap_.end()) {
-    sessionsByIdleAge_.erase(it->second);
-    sessionMap_.erase(it);
-  }
-}
+    const HTTPSessionBase* session) { __builtin_trap() /* STUB: not implemented */; }
 
-void ServerIdleSessionController::markForDeath() {
-  std::lock_guard<std::mutex> lock(lock_);
-  markedForDeath_ = true;
-  sessionMap_.clear();
-  sessionsByIdleAge_.clear();
-}
+void ServerIdleSessionController::markForDeath() { __builtin_trap() /* STUB: not implemented */; }
 
 // must be called under lock_
 SessionPool* FOLLY_NULLABLE ServerIdleSessionController::popBestIdlePool() {

@@ -139,14 +139,8 @@ namespace proxygen {
  * sed -e's/^/HTTP_HEADER_/g' -e's/-/_/g' -e's/:/COLON_/g'
  */
 bool QPACKStaticHeaderTable::isHeaderCodeInTableWithNonEmptyValue(
-    HTTPHeaderCode /*headerCode*/) {
-  LOG(FATAL) << __func__ << " not supported for QPACK";
-}
+    HTTPHeaderCode /*headerCode*/) { __builtin_trap() /* STUB: not implemented */; }
 
-const StaticHeaderTable& QPACKStaticHeaderTable::get() {
-  static const folly::Indestructible<StaticHeaderTable> table(s_tableEntries,
-                                                              kEntriesSize);
-  return *table;
-}
+const StaticHeaderTable& QPACKStaticHeaderTable::get() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

@@ -12,28 +12,12 @@ using folly::coro::co_nothrow;
 
 namespace proxygen::coro {
 
-folly::coro::Task<HTTPHeaderEvent> ExecutorSourceFilter::readHeaderEvent() {
-  co_return co_await co_nothrow(
-      co_withExecutor(&evb_, readHeaderEventImpl(/*deleteOnDone=*/true)));
-}
+folly::coro::Task<HTTPHeaderEvent> ExecutorSourceFilter::readHeaderEvent() { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<HTTPBodyEvent> ExecutorSourceFilter::readBodyEvent(
-    uint32_t max) {
-  auto ev = co_await co_nothrow(
-      co_withExecutor(&evb_, readBodyEventImpl(max, /*deleteOnDone=*/true)));
-  // SUSPEND returns a task that must run in the producer's evb
-  while (ev.eventType == HTTPBodyEvent::SUSPEND) {
-    co_await co_awaitTry(co_withExecutor(&evb_, std::move(ev.event.resume)));
-    ev = co_await co_nothrow(
-        co_withExecutor(&evb_, readBodyEventImpl(max, /*deleteOnDone=*/true)));
-  }
-  co_return ev;
-}
+    uint32_t max) { __builtin_trap() /* STUB: not implemented */; }
 
 void ExecutorSourceFilter::stopReading(
-    folly::Optional<const HTTPErrorCode> error) noexcept {
-  evb_.runImmediatelyOrRunInEventBaseThread(
-      [this, error]() { HTTPSourceFilter::stopReading(error); });
-}
+    folly::Optional<const HTTPErrorCode> error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

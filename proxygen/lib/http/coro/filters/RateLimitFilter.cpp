@@ -26,64 +26,15 @@ RateLimitFilter::RateLimitFilter(HTTPSource* source,
                                  uint32_t chunkBytes)
     : HTTPSourceFilter(source),
       maxDelay_(maxDelay),
-      chunkBytes_(std::max(kApproximateMTU, chunkBytes)) {
-}
+      chunkBytes_(std::max(kApproximateMTU, chunkBytes)) { __builtin_trap() /* STUB: not implemented */; }
 
 RateLimitFilter::RateLimitFilter(HTTPSource* source)
-    : RateLimitFilter(source, kRateLimitMaxDelay, kDefaultChunkSize) {
-}
+    : RateLimitFilter(source, kRateLimitMaxDelay, kDefaultChunkSize) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<HTTPBodyEvent> RateLimitFilter::readAndUpdateBytesCount(
-    uint32_t maxRead) noexcept {
-  auto readEvent =
-      co_await co_awaitTry(HTTPSourceFilter::readBodyEvent(maxRead));
-  if (readEvent.hasException() || readEvent->eom) {
-    // The filter itself might have been deleted already at this point if it's
-    // heap allocated. Either way, this is the end of body reads, so no need to
-    // update bytes count in this case.
-    co_return readEvent;
-  }
-  if (auto* body = asBodyEv(*readEvent)) {
-    readBytesCount_ += body->chainLength();
-  }
-  co_return readEvent;
-}
+    uint32_t maxRead) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-folly::coro::Task<HTTPBodyEvent> RateLimitFilter::readBodyEvent(uint32_t max) {
-  if (bytesPerMs_ == 0 || readBytesCount_ == 0) {
-    co_return co_await readAndUpdateBytesCount(max);
-  }
+folly::coro::Task<HTTPBodyEvent> RateLimitFilter::readBodyEvent(uint32_t max) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto timeElapsedMs =
-      millisecondsBetween(getCurrentTime(), startTime_).count();
-  uint64_t bytesTarget = bytesPerMs_ * timeElapsedMs;
-  // At the very minimal, we should read this amount, otherwise the caller
-  // can make this into a tight loop with many small reads.
-  auto minReadAmount = std::min(max, chunkBytes_);
-  if (readBytesCount_ + minReadAmount <= bytesTarget) {
-    auto amountToRead =
-        std::min(max, folly::to<uint32_t>(bytesTarget - readBytesCount_));
-    co_return co_await readAndUpdateBytesCount(amountToRead);
-  }
-
-  auto sleepTime = std::chrono::milliseconds(
-      (readBytesCount_ + minReadAmount - bytesTarget) / bytesPerMs_);
-  sleepTime = std::min(
-      sleepTime,
-      std::chrono::duration_cast<std::chrono::milliseconds>(maxDelay_));
-  co_await folly::coro::sleepReturnEarlyOnCancel(sleepTime);
-  const auto& cancelToken = co_await folly::coro::co_current_cancellation_token;
-  if (cancelToken.isCancellationRequested()) {
-    HTTPSourceFilter::stopReading();
-    co_yield co_error(
-        HTTPError(HTTPErrorCode::CORO_CANCELLED, "Read body cancelled"));
-  }
-  co_return co_await readAndUpdateBytesCount(minReadAmount);
-}
-
-void RateLimitFilter::setLimit(uint64_t bitsPerSecond) noexcept {
-  bytesPerMs_ = bitsPerSecond / 1000 / 8;
-  startTime_ = getCurrentTime();
-  readBytesCount_ = 0;
-}
+void RateLimitFilter::setLimit(uint64_t bitsPerSecond) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen::coro

@@ -12,25 +12,10 @@
 
 namespace proxygen {
 
-std::string_view getTransportDirectionString(TransportDirection dir) {
-  switch (dir) {
-    case TransportDirection::UPSTREAM:
-      return "upstream";
-    case TransportDirection::DOWNSTREAM:
-      return "downstream";
-  }
-  // unreachable
-  return "";
-}
+std::string_view getTransportDirectionString(TransportDirection dir) { __builtin_trap() /* STUB: not implemented */; }
 
-TransportDirection operator!(TransportDirection dir) {
-  return isDownstream(dir) ? TransportDirection::UPSTREAM
-                           : TransportDirection::DOWNSTREAM;
-}
+TransportDirection operator!(TransportDirection dir) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, const TransportDirection dir) {
-  os << getTransportDirectionString(dir);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const TransportDirection dir) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

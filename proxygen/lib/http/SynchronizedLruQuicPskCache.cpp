@@ -11,38 +11,14 @@
 namespace proxygen {
 
 SynchronizedLruQuicPskCache::SynchronizedLruQuicPskCache(uint64_t mapMax)
-    : cache_(EvictingPskMap(mapMax)) {
-}
+    : cache_(EvictingPskMap(mapMax)) { __builtin_trap() /* STUB: not implemented */; }
 
 quic::Optional<quic::QuicCachedPsk> SynchronizedLruQuicPskCache::getPsk(
-    const std::string& identity) {
-  auto cacheMap = cache_.wlock();
-  auto result = cacheMap->find(identity);
-  if (result != cacheMap->end()) {
-    if (std::chrono::system_clock::now() >
-        result->second.cachedPsk.ticketExpirationTime) {
-      VLOG(1) << "PSK expired: " << identity << ", id: "
-              << (result->second.cachedPsk.serverCert
-                      ? result->second.cachedPsk.serverCert->getIdentity()
-                      : "none");
-      cacheMap->erase(result);
-      return std::nullopt;
-    }
-    return result->second;
-  } else {
-    return std::nullopt;
-  }
-}
+    const std::string& identity) { __builtin_trap() /* STUB: not implemented */; }
 
 void SynchronizedLruQuicPskCache::putPsk(const std::string& identity,
-                                         quic::QuicCachedPsk psk) {
-  auto cacheMap = cache_.wlock();
-  cacheMap->set(identity, std::move(psk));
-}
+                                         quic::QuicCachedPsk psk) { __builtin_trap() /* STUB: not implemented */; }
 
-void SynchronizedLruQuicPskCache::removePsk(const std::string& identity) {
-  auto cacheMap = cache_.wlock();
-  cacheMap->erase(identity);
-}
+void SynchronizedLruQuicPskCache::removePsk(const std::string& identity) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

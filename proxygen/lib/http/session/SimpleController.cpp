@@ -15,54 +15,27 @@
 namespace proxygen {
 
 SimpleController::SimpleController(HTTPSessionAcceptor* acceptor)
-    : acceptor_(acceptor) {
-}
+    : acceptor_(acceptor) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionHandler* SimpleController::getRequestHandler(
-    HTTPTransaction& txn, HTTPMessage* msg) {
-  CHECK(acceptor_) << "Requires an acceptor, or override this method";
-  return acceptor_->newHandler(txn, msg);
-}
+    HTTPTransaction& txn, HTTPMessage* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionHandler* SimpleController::getParseErrorHandler(
     HTTPTransaction* /*txn*/,
     const HTTPException& error,
-    const folly::SocketAddress& localAddress) {
-
-  if (error.hasCodecStatusCode()) {
-    return new CodecErrorResponseHandler(error.getCodecStatusCode());
-  }
-
-  auto errorPage = acceptor_ ? acceptor_->getErrorPage(localAddress) : nullptr;
-  return createErrorHandler(
-      error.hasHttpStatusCode() ? error.getHttpStatusCode() : 400,
-      "Bad Request",
-      errorPage);
-}
+    const folly::SocketAddress& localAddress) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionHandler* SimpleController::getTransactionTimeoutHandler(
-    HTTPTransaction* /*txn*/, const folly::SocketAddress& localAddress) {
+    HTTPTransaction* /*txn*/, const folly::SocketAddress& localAddress) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto errorPage = acceptor_ ? acceptor_->getErrorPage(localAddress) : nullptr;
-  return createErrorHandler(408, "Client timeout", errorPage);
-}
+void SimpleController::attachSession(HTTPSessionBase* /*sess*/) { __builtin_trap() /* STUB: not implemented */; }
 
-void SimpleController::attachSession(HTTPSessionBase* /*sess*/) {
-}
-
-void SimpleController::detachSession(const HTTPSessionBase* /*sess*/) {
-}
+void SimpleController::detachSession(const HTTPSessionBase* /*sess*/) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionHandler* SimpleController::createErrorHandler(
     uint32_t statusCode,
     const std::string& statusMessage,
-    const HTTPErrorPage* errorPage) {
+    const HTTPErrorPage* errorPage) { __builtin_trap() /* STUB: not implemented */; }
 
-  return new HTTPDirectResponseHandler(statusCode, statusMessage, errorPage);
-}
-
-std::chrono::milliseconds SimpleController::getGracefulShutdownTimeout() const {
-  return acceptor_ ? acceptor_->getGracefulShutdownTimeout()
-                   : std::chrono::milliseconds(0);
-}
+std::chrono::milliseconds SimpleController::getGracefulShutdownTimeout() const { __builtin_trap() /* STUB: not implemented */; }
 } // namespace proxygen

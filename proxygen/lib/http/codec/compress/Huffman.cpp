@@ -22,92 +22,24 @@ constexpr static uint32_t kHuffmanDecodeSpaceNumerator = 3;
 constexpr static uint32_t kHuffmanDecodeSpaceDenominator = 2;
 
 HuffTree::HuffTree(const uint32_t* codes, const uint8_t* bits)
-    : codes_(codes), bits_(bits) {
-  buildTree();
-}
+    : codes_(codes), bits_(bits) { __builtin_trap() /* STUB: not implemented */; }
 
 HuffTree::HuffTree(const HuffTree& tree)
-    : codes_(tree.codes_), bits_(tree.bits_) {
-  buildTree();
-}
+    : codes_(tree.codes_), bits_(tree.bits_) { __builtin_trap() /* STUB: not implemented */; }
 
 bool HuffTree::decode(const uint8_t* buf,
                       uint32_t size,
-                      folly::fbstring& literal) const {
-  folly::grow_capacity_by(
-      literal,
-      (size * kHuffmanDecodeSpaceNumerator) / kHuffmanDecodeSpaceDenominator);
-  const SuperHuffNode* snode = &table_[0];
-  uint32_t w = 0;
-  uint32_t wbits = 0;
-  uint32_t i = 0;
-  while (i < size || wbits > 0) {
-    // decide if we need to load more bits using an 8-bit chunk
-    if (i < size && wbits < 8) {
-      w = (w << 8) | buf[i];
-      wbits += 8;
-      i++;
-    }
-    // key is used for performing the indexed lookup
-    uint32_t key;
-    if (wbits >= 8) {
-      key = w >> (wbits - 8);
-    } else {
-      // this the case we're at the end of the buffer
-      uint8_t xbits = 8 - wbits;
-      w = (w << xbits) | ((1 << xbits) - 1);
-      key = w;
-      wbits = 8;
-    }
-    // perform the indexed lookup
-    const HuffNode& node = snode->index[key];
-    if (node.isLeaf()) {
-      // final node, we can emit the character
-      literal.push_back(node.data.ch);
-      wbits -= node.metadata.bits;
-      snode = &table_[0];
-    } else {
-      // this is a branch, so we just need to move one level
-      wbits -= 8;
-      snode = &table_[node.data.superNodeIndex];
-    }
-    // remove what we've just used
-    w = w & ((1 << wbits) - 1);
-  }
-  return true;
-}
+                      folly::fbstring& literal) const { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * insert a new character into the tree, identified by an unique code,
  * a number of bits to represent it. The code is aligned at LSB.
  */
-void HuffTree::insert(uint32_t code, uint8_t bits, uint8_t ch) {
-  SuperHuffNode* snode = &table_[0];
-  while (bits > 8) {
-    uint32_t mask = 0xFF << (bits - 8);
-    uint32_t x = (code & mask) >> (bits - 8);
-    // mark this node as branch
-    if (snode->index[x].isLeaf()) {
-      nodes_++;
-      HuffNode& node = snode->index[x];
-      node.metadata.isSuperNode = true;
-      node.data.superNodeIndex = nodes_;
-    }
-    snode = &table_[snode->index[x].data.superNodeIndex];
-    bits -= 8;
-    code = code & ~mask;
-  }
-  // fill the node with all the suffixes
-  fillIndex(*snode, code, bits, ch, bits);
-}
+void HuffTree::insert(uint32_t code, uint8_t bits, uint8_t ch) { __builtin_trap() /* STUB: not implemented */; }
 
-const uint32_t* HuffTree::codesTable() const {
-  return codes_;
-}
+const uint32_t* HuffTree::codesTable() const { __builtin_trap() /* STUB: not implemented */; }
 
-const uint8_t* HuffTree::bitsTable() const {
-  return bits_;
-}
+const uint8_t* HuffTree::bitsTable() const { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * recursive function for generating subtrees
@@ -116,95 +48,19 @@ void HuffTree::fillIndex(SuperHuffNode& snode,
                          uint32_t code,
                          uint8_t bits,
                          uint8_t ch,
-                         uint8_t level) {
-  if (level == 8) {
-    snode.index[code].data.ch = ch;
-    snode.index[code].metadata.bits = bits;
-    return;
-  }
-  // generate the bit at the current level
-  code = code << 1;
-  for (uint8_t bit = 0; bit <= 1; bit++) {
-    fillIndex(snode, code | bit, bits, ch, level + 1);
-  }
-}
+                         uint8_t level) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * initializes and builds the huffman tree
  */
-void HuffTree::buildTree() {
-  // create the indexed table
-  for (uint32_t i = 0; i < kTableSize; i++) {
-    insert(codes_[i], bits_[i], i);
-  }
-}
+void HuffTree::buildTree() { __builtin_trap() /* STUB: not implemented */; }
 
 uint32_t HuffTree::encode(folly::StringPiece literal,
-                          folly::io::QueueAppender& buf) const {
-  uint32_t code;     // the huffman code of a given character
-  uint8_t bits;      // on how many bits code is represented
-  uint32_t w = 0;    // 4-byte word used for packing bits and write it to memory
-  uint8_t wbits = 0; // how many bits we have in 'w'
-  uint32_t totalBytes = 0;
-  for (size_t i = 0; i < literal.size(); i++) {
-    uint8_t ch = literal[i];
-    code = codes_[ch];
-    bits = bits_[ch];
+                          folly::io::QueueAppender& buf) const { __builtin_trap() /* STUB: not implemented */; }
 
-    if (wbits + bits < 32) {
-      w = (w << bits) | code;
-      wbits += bits;
-    } else {
-      uint8_t xbits = wbits + bits - 32;
-      w = (w << (bits - xbits)) | (code >> xbits);
-      // write the word into the buffer by converting to network order, which
-      // takes care of the endianness problems
-      buf.writeBE<uint32_t>(w);
-      totalBytes += 4;
-      // carry for next batch
-      wbits = xbits;
-      w = code & ((1 << xbits) - 1);
-    }
-  }
-  // we might have some padding at the byte level
-  if (wbits & 0x7) {
-    // padding bits
-    uint8_t padbits = 8 - (wbits & 0x7);
-    w = (w << padbits) | ((1 << padbits) - 1);
+uint32_t HuffTree::getEncodeSize(folly::StringPiece literal) const { __builtin_trap() /* STUB: not implemented */; }
 
-    wbits += padbits;
-  }
-  // we need to write the leftover bytes, from 1 to 4 bytes
-  if (wbits > 0) {
-    uint8_t bytes = wbits >> 3;
-    // align the bits to the MSB
-    w = w << (32 - wbits);
-    // set the bytes in the network order and copy w[0], w[1]...
-    w = htonl(w);
-    // we need to use memcpy because we might write less than 4 bytes
-    buf.push((uint8_t*)&w, bytes);
-    totalBytes += bytes;
-  }
-  return totalBytes;
-}
-
-uint32_t HuffTree::getEncodeSize(folly::StringPiece literal) const {
-  uint32_t totalBits = 0;
-  for (size_t i = 0; i < literal.size(); i++) {
-    // we just need the number of bits
-    uint8_t ch = literal[i];
-    totalBits += bits_[ch];
-  }
-  uint32_t size = totalBits >> 3;
-  if (totalBits & 0x07) {
-    ++size;
-  }
-  return size;
-}
-
-pair<uint32_t, uint8_t> HuffTree::getCode(uint8_t ch) const {
-  return std::make_pair(codes_[ch], bits_[ch]);
-}
+pair<uint32_t, uint8_t> HuffTree::getCode(uint8_t ch) const { __builtin_trap() /* STUB: not implemented */; }
 
 // http://tools.ietf.org/html/draft-ietf-httpbis-header-compression-09#appendix-C
 constexpr std::array<uint32_t, kTableSize> s_codesTable = {
@@ -268,10 +124,6 @@ constexpr std::array<uint8_t, kTableSize> s_bitsTable = {
     22, 21, 21, 23, 22, 22, 25, 25, 24, 24, 26, 23, 26, 27, 26, 26, 27, 27, 27,
     27, 27, 28, 27, 27, 27, 27, 27, 26};
 
-const HuffTree& huffTree() {
-  static const folly::Indestructible<HuffTree> huffTree{
-      HuffTree{s_codesTable.data(), s_bitsTable.data()}};
-  return *huffTree;
-}
+const HuffTree& huffTree() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::huffman

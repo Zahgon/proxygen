@@ -12,23 +12,14 @@ namespace proxygen {
 
 PersistentQuicTokenCache::PersistentQuicTokenCache(
     const std::string& filename, wangle::PersistentCacheConfig config)
-    : cache_(filename, std::move(config)) {
-}
+    : cache_(filename, std::move(config)) { __builtin_trap() /* STUB: not implemented */; }
 
 quic::Optional<std::string> PersistentQuicTokenCache::getToken(
-    const std::string& hostname) {
-  auto result = cache_.get(hostname);
-  return result.has_value() ? quic::Optional<std::string>(result.value())
-                            : std::nullopt;
-}
+    const std::string& hostname) { __builtin_trap() /* STUB: not implemented */; }
 
 void PersistentQuicTokenCache::putToken(const std::string& hostname,
-                                        std::string token) {
-  cache_.put(hostname, token);
-}
+                                        std::string token) { __builtin_trap() /* STUB: not implemented */; }
 
-void PersistentQuicTokenCache::removeToken(const std::string& hostname) {
-  cache_.remove(hostname);
-}
+void PersistentQuicTokenCache::removeToken(const std::string& hostname) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

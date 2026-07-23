@@ -89,41 +89,11 @@ const int kEntriesSize = sizeof(s_tableEntries) / (2 * sizeof(const char*));
 namespace proxygen {
 
 bool StaticHeaderTable::isHeaderCodeInTableWithNonEmptyValue(
-    HTTPHeaderCode headerCode) {
-  switch (headerCode) {
-    case HTTP_HEADER_COLON_METHOD:
-    case HTTP_HEADER_COLON_PATH:
-    case HTTP_HEADER_COLON_SCHEME:
-    case HTTP_HEADER_COLON_STATUS:
-    case HTTP_HEADER_ACCEPT_ENCODING:
-      return true;
-
-    default:
-      return false;
-  }
-}
+    HTTPHeaderCode headerCode) { __builtin_trap() /* STUB: not implemented */; }
 
 StaticHeaderTable::StaticHeaderTable(const char* entries[][2], int size)
-    : HeaderTable(0) {
-  // calculate the size
-  list<HPACKHeader> hlist;
-  uint32_t byteCount = 0;
-  for (int i = 0; i < size; ++i) {
-    hlist.emplace_back(entries[i][0], entries[i][1]);
-    byteCount += hlist.back().bytes();
-  }
-  // initialize with a capacity that will exactly fit the static headers
-  init(byteCount);
-  hlist.reverse();
-  for (auto& header : hlist) {
-    CHECK(add(std::move(header)));
-  }
-}
+    : HeaderTable(0) { __builtin_trap() /* STUB: not implemented */; }
 
-const StaticHeaderTable& StaticHeaderTable::get() {
-  static const folly::Indestructible<StaticHeaderTable> table(s_tableEntries,
-                                                              kEntriesSize);
-  return *table;
-}
+const StaticHeaderTable& StaticHeaderTable::get() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

@@ -37,23 +37,11 @@ DEFINE_int32(server_timeout,
 
 class ProxyHandlerFactory : public RequestHandlerFactory {
  public:
-  void onServerStart(folly::EventBase* evb) noexcept override {
-    stats_.reset(new ProxyStats);
-    timer_->timer = HHWheelTimer::newTimer(
-        evb,
-        std::chrono::milliseconds(HHWheelTimer::DEFAULT_TICK_INTERVAL),
-        folly::AsyncTimeout::InternalEnum::NORMAL,
-        std::chrono::seconds(FLAGS_server_timeout));
-  }
+  void onServerStart(folly::EventBase* evb) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void onServerStop() noexcept override {
-    stats_.reset();
-    timer_->timer.reset();
-  }
+  void onServerStop() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  RequestHandler* onRequest(RequestHandler*, HTTPMessage*) noexcept override {
-    return new ProxyHandler(stats_.get(), timer_->timer.get());
-  }
+  RequestHandler* onRequest(RequestHandler*, HTTPMessage*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct TimerWrapper {
@@ -63,36 +51,4 @@ class ProxyHandlerFactory : public RequestHandlerFactory {
   folly::ThreadLocal<TimerWrapper> timer_;
 };
 
-int main(int argc, char* argv[]) {
-  gflags::ParseCommandLineFlags(&argc, &argv, true);
-  google::InitGoogleLogging(argv[0]);
-  google::InstallFailureSignalHandler();
-
-  std::vector<HTTPServer::IPConfig> IPs = {
-      {SocketAddress(FLAGS_ip, FLAGS_http_port, true), Protocol::HTTP},
-      {SocketAddress(FLAGS_ip, FLAGS_h2_port, true), Protocol::HTTP2},
-  };
-
-  if (FLAGS_threads <= 0) {
-    FLAGS_threads = folly::available_concurrency();
-    CHECK(FLAGS_threads > 0);
-  }
-
-  HTTPServerOptions options;
-  options.threads = static_cast<size_t>(FLAGS_threads);
-  options.idleTimeout = std::chrono::milliseconds(60000);
-  options.shutdownOn = {SIGINT, SIGTERM};
-  options.enableContentCompression = false;
-  options.handlerFactories =
-      RequestHandlerChain().addThen<ProxyHandlerFactory>().build();
-  options.supportsConnect = true;
-
-  HTTPServer server(std::move(options));
-  server.bind(IPs);
-
-  // Start HTTPServer mainloop in a separate thread
-  std::thread t([&]() { server.start(); });
-
-  t.join();
-  return 0;
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }

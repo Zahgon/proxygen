@@ -13,31 +13,13 @@ namespace proxygen::coro {
 
 namespace {
 template <typename Filter>
-Filter* makeDecompressionFilter() {
-  auto filter = std::make_unique<Filter>(/*source=*/nullptr);
-  XCHECK(filter);
-  filter->setHeapAllocated();
-  return filter.release();
-}
+Filter* makeDecompressionFilter() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 std::pair<HTTPSourceFilter*, HTTPSourceFilter*>
-ClientDecompressionFilterFactory::makeFilters() {
-  return {
-      /* RequestFilter = */ makeDecompressionFilter<
-          DecompressionEgressFilter>(),
-      /* ResponseFilter = */
-      makeDecompressionFilter<DecompressionIngressFilter>(),
-  };
-}
+ClientDecompressionFilterFactory::makeFilters() { __builtin_trap() /* STUB: not implemented */; }
 
 std::pair<HTTPSourceFilter*, HTTPSourceFilter*>
-ServerDecompressionFilterFactory::makeFilters() {
-  return {
-      /* RequestFilter = */ makeDecompressionFilter<
-          DecompressionIngressFilter>(),
-      /* ResponseFilter = */ nullptr,
-  };
-}
+ServerDecompressionFilterFactory::makeFilters() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

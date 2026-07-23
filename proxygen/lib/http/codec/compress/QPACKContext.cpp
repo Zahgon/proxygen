@@ -13,38 +13,17 @@
 namespace proxygen {
 
 QPACKContext::QPACKContext(uint32_t tableSize, bool trackReferences)
-    : table_(tableSize, trackReferences) {
-}
+    : table_(tableSize, trackReferences) { __builtin_trap() /* STUB: not implemented */; }
 
 const HPACKHeader& QPACKContext::getHeader(bool isStatic,
                                            uint32_t index,
                                            uint32_t base,
-                                           bool aboveBase) {
-  if (isStatic) {
-    staticRefs_++;
-    return getStaticTable().getHeader(index);
-  }
-  if (aboveBase) {
-    CHECK_LE(base, std::numeric_limits<uint32_t>::max() - index);
-    base += index;
-    index = 1;
-  }
-  return table_.getHeader(index, base);
-}
+                                           bool aboveBase) { __builtin_trap() /* STUB: not implemented */; }
 
-void QPACKContext::seedHeaderTable(std::vector<HPACKHeader>& headers) {
-  for (auto& header : headers) {
-    CHECK(table_.add(std::move(header)));
-  }
-}
+void QPACKContext::seedHeaderTable(std::vector<HPACKHeader>& headers) { __builtin_trap() /* STUB: not implemented */; }
 
-void QPACKContext::describe(std::ostream& os) const {
-  os << table_;
-}
+void QPACKContext::describe(std::ostream& os) const { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, const QPACKContext& context) {
-  context.describe(os);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const QPACKContext& context) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

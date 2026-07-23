@@ -10,12 +10,6 @@
 
 namespace proxygen::coro {
 
-const char* getFallbackCAPath() {
-#ifdef PROXYGEN_FALLBACK_CA_PATH
-  return PROXYGEN_FALLBACK_CA_PATH;
-#else
-  return nullptr;
-#endif
-}
+const char* getFallbackCAPath() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

@@ -37,59 +37,14 @@ namespace {
 class EchoResponse : public HTTPSource {
  public:
   explicit EchoResponse(HTTPSourceHolder request)
-      : request_(std::move(request)) {
-    setHeapAllocated(); // EchoResponse is always heap allocated
-  }
+      : request_(std::move(request)) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<HTTPHeaderEvent> readHeaderEvent() override {
-    auto headerEvent = co_await co_awaitTry(request_.readHeaderEvent());
-    auto guard = folly::makeGuard(lifetime(headerEvent));
-    if (headerEvent.hasException()) {
-      co_yield folly::coro::co_error(
-          HTTPError(HTTPErrorCode::CANCEL, "input error"));
-    }
-    auto path = headerEvent->headers->getPathAsStringPiece();
-    if (path == "/push") {
-      if (headerEvent->eom) {
-        XLOG(ERR) << "Can only push in reply to POST";
-      }
-      pendingPush_ = true;
-    }
-    auto msg = std::make_unique<HTTPMessage>();
-    msg->setStatusCode(200);
-    headerEvent->headers->getHeaders().forEach(
-        [&msg](const std::string& name, const std::string& value) {
-          msg->getHeaders().set(folly::to<std::string>("x-echo-", name), value);
-        });
-    co_return HTTPHeaderEvent(std::move(msg), headerEvent->eom);
-  }
+  folly::coro::Task<HTTPHeaderEvent> readHeaderEvent() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<HTTPBodyEvent> readBodyEvent(uint32_t max) override {
-    if (pendingPush_) {
-      pendingPush_ = false;
-      auto promise = std::make_unique<HTTPMessage>();
-      promise->setURL("/");
-      promise->getHeaders().set(HTTP_HEADER_HOST, "foo.com");
-      co_return HTTPBodyEvent(
-          std::move(promise),
-          HTTPFixedSource::makeFixedResponse(
-              200, folly::IOBuf::copyBuffer("push it real good")),
-          false);
-    }
-    auto bodyEvent = co_await co_awaitTry(request_.readBodyEvent(max));
-    auto guard = folly::makeGuard(lifetime(bodyEvent));
-    if (bodyEvent.hasException()) {
-      co_yield folly::coro::co_error(
-          HTTPError(HTTPErrorCode::CANCEL, "input error"));
-    }
-    co_return std::move(*bodyEvent);
-  }
+  folly::coro::Task<HTTPBodyEvent> readBodyEvent(uint32_t max) override { __builtin_trap() /* STUB: not implemented */; }
 
   void stopReading(
-      folly::Optional<const proxygen::coro::HTTPErrorCode>) noexcept override {
-    // This could run into trouble if there is an active guard on the stack?
-    delete this;
-  }
+      folly::Optional<const proxygen::coro::HTTPErrorCode>) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   HTTPSourceHolder request_;
@@ -103,52 +58,11 @@ class EchoHandler
   folly::coro::Task<HTTPSourceHolder> handleRequest(
       folly::EventBase* /*evb*/,
       HTTPSessionContextPtr /*ctx*/,
-      HTTPSourceHolder requestSource) override {
-    co_return new EchoResponse(std::move(requestSource));
-  }
-  void onThreadStart(folly::EventBase* /*evb*/) override {
-    XLOG(DBG2) << "Thread started";
-  }
-  void onThreadStop(folly::EventBase* /*evb*/) override {
-    XLOG(DBG2) << "Thread stopped";
-  }
+      HTTPSourceHolder requestSource) override { __builtin_trap() /* STUB: not implemented */; }
+  void onThreadStart(folly::EventBase* /*evb*/) override { __builtin_trap() /* STUB: not implemented */; }
+  void onThreadStop(folly::EventBase* /*evb*/) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace
 
-int main(int argc, char** argv) {
-  const folly::Init init(&argc, &argv);
-  ::gflags::ParseCommandLineFlags(&argc, &argv, false);
-
-  HTTPServer::Config httpServerConfig;
-  httpServerConfig.socketConfig.bindAddress.setFromLocalPort(FLAGS_port);
-  httpServerConfig.plaintextProtocol = FLAGS_plaintext_proto;
-  httpServerConfig.numIOThreads = FLAGS_threads;
-
-  if (!FLAGS_cert.empty()) {
-    auto tlsConfig = HTTPServer::getDefaultTLSConfig();
-    try {
-      tlsConfig.setCertificate(FLAGS_cert, FLAGS_key, "");
-    } catch (const std::exception& ex) {
-      XLOG(ERR) << "Invalid certificate file or key file: %s" << ex.what();
-    }
-    httpServerConfig.socketConfig.sslContextConfigs.emplace_back(
-        std::move(tlsConfig));
-    if (FLAGS_quic) {
-      httpServerConfig.quicConfig = HTTPServer::QuicConfig();
-      httpServerConfig.quicConfig->transportSettings.batchingMode =
-          quic::getQuicBatchingMode(FLAGS_quic_batching_mode);
-      httpServerConfig.quicConfig->transportSettings.maxBatchSize =
-          FLAGS_quic_batch_size;
-    }
-  } else if (FLAGS_quic) {
-    XLOG(ERR) << "QUIC requires a cert and key";
-    return 1;
-  }
-  auto handler = std::make_shared<EchoHandler>();
-  HTTPServer server(std::move(httpServerConfig), handler);
-  server.addObserver(handler.get());
-  server.start();
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

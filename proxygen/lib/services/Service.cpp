@@ -19,19 +19,11 @@ Service::Service() = default;
 Service::~Service() = default;
 
 void Service::addServiceWorker(std::unique_ptr<ServiceWorker> worker,
-                               RequestWorkerThread* reqWorker) {
-  reqWorker->addServiceWorker(this, worker.get());
-  workers_.emplace_back(std::move(worker));
-}
+                               RequestWorkerThread* reqWorker) { __builtin_trap() /* STUB: not implemented */; }
 
 void Service::addServiceWorker(std::unique_ptr<ServiceWorker> worker,
-                               RequestWorkerThreadNoExecutor* reqWorker) {
-  reqWorker->addServiceWorker(this, worker.get());
-  workers_.emplace_back(std::move(worker));
-}
+                               RequestWorkerThreadNoExecutor* reqWorker) { __builtin_trap() /* STUB: not implemented */; }
 
-void Service::clearServiceWorkers() {
-  workers_.clear();
-}
+void Service::clearServiceWorkers() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

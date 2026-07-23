@@ -74,8 +74,7 @@ class HQSessionController
   void detachSession(const proxygen::HTTPSessionBase* /*session*/) override;
 
   void onTransportReady(proxygen::HTTPSessionBase* /*session*/) override;
-  void onTransportReady(const proxygen::HTTPSessionBase&) override {
-  }
+  void onTransportReady(const proxygen::HTTPSessionBase&) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // The owning session. NOTE: this must be a plain pointer to
@@ -92,22 +91,14 @@ HQSessionController::HQSessionController(
     const HTTPTransactionHandlerProvider& httpTransactionHandlerProvider,
     std::function<void(HQSession*)> onTransportReadyFn)
     : httpTransactionHandlerProvider_(httpTransactionHandlerProvider),
-      onTransportReadyFn_(std::move(onTransportReadyFn)) {
-}
+      onTransportReadyFn_(std::move(onTransportReadyFn)) { __builtin_trap() /* STUB: not implemented */; }
 
-void HQSessionController::onTransportReady(HTTPSessionBase* /*session*/) {
-  if (onTransportReadyFn_) {
-    onTransportReadyFn_(session_);
-  }
-}
+void HQSessionController::onTransportReady(HTTPSessionBase* /*session*/) { __builtin_trap() /* STUB: not implemented */; }
 
-void HQSessionController::onDestroy(const HTTPSessionBase&) {
-}
+void HQSessionController::onDestroy(const HTTPSessionBase&) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionHandler* HQSessionController::getRequestHandler(
-    HTTPTransaction& /*txn*/, HTTPMessage* msg) {
-  return httpTransactionHandlerProvider_(msg);
-}
+    HTTPTransaction& /*txn*/, HTTPMessage* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 HTTPTransactionHandler* FOLLY_NULLABLE
 HQSessionController::getParseErrorHandler(
@@ -127,11 +118,7 @@ void HQSessionController::attachSession(HTTPSessionBase* /*session*/) {
   sessionCount_++;
 }
 
-void HQSessionController::detachSession(const HTTPSessionBase* /*session*/) {
-  if (--sessionCount_ == 0) {
-    delete this;
-  }
-}
+void HQSessionController::detachSession(const HTTPSessionBase* /*session*/) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -152,147 +139,36 @@ HQServerTransportFactory::HQServerTransportFactory(
     : params_(params),
       httpTransactionHandlerProvider_(
           std::move(httpTransactionHandlerProvider)),
-      onTransportReadyFn_(std::move(onTransportReadyFn)) {
-  h3EarlyDataHandler_.setCurrentSettings(kH3EgressSettings);
-  defaultEarlyDataHandler_ = &h3EarlyDataHandler_;
-
-  alpnHandlers_[kHQ] = {[this](std::shared_ptr<quic::QuicSocket> quicSocket,
-                               wangle::ConnectionManager* connMgr) {
-    quicSocket->setConnectionSetupCallback(nullptr);
-    return new H1QDownstreamSession(
-        std::move(quicSocket),
-        new HQSessionController(
-            params_, httpTransactionHandlerProvider_, onTransportReadyFn_),
-        connMgr);
-  }};
-}
+      onTransportReadyFn_(std::move(onTransportReadyFn)) { __builtin_trap() /* STUB: not implemented */; }
 
 QuicServerTransport::Ptr HQServerTransportFactory::make(
     folly::EventBase* evb,
     std::unique_ptr<quic::FollyAsyncUDPSocketAlias> socket,
     const folly::SocketAddress& /* peerAddr */,
     quic::QuicVersion,
-    std::shared_ptr<const FizzServerContext> ctx) noexcept {
-  auto transport = quic::QuicHandshakeSocketHolder::makeServerTransport(
-      evb, std::move(socket), std::move(ctx), this);
-  if (qloggerFactory_) {
-    if (auto logger = qloggerFactory_(quic::VantagePoint::Server)) {
-      transport->setQLogger(std::move(logger));
-    }
-  } else if (!params_.qLoggerPath.empty()) {
-    transport->setQLogger(std::make_shared<HQLoggerHelper>(
-        params_.qLoggerPath, params_.prettyJson, quic::VantagePoint::Server));
-  }
-  transport->setEarlyDataAppParamsHandler(this);
-  return transport;
-}
+    std::shared_ptr<const FizzServerContext> ctx) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 bool HQServerTransportFactory::validate(const quic::Optional<std::string>& alpn,
-                                        const quic::BufPtr& appParams) {
-  quic::EarlyDataAppParamsHandler* handler = defaultEarlyDataHandler_;
-  if (alpn) {
-    auto it = alpnHandlers_.find(*alpn);
-    if (it != alpnHandlers_.end() && it->second.earlyDataHandler) {
-      handler = it->second.earlyDataHandler;
-    }
-  }
-  if (handler) {
-    return handler->validate(alpn, appParams);
-  }
-  return true;
-}
+                                        const quic::BufPtr& appParams) { __builtin_trap() /* STUB: not implemented */; }
 
-quic::BufPtr HQServerTransportFactory::get() {
-  // get() is called when caching a PSK. The factory doesn't know
-  // which ALPN was negotiated for this specific transport, so
-  // delegate to the default handler.
-  if (defaultEarlyDataHandler_) {
-    return defaultEarlyDataHandler_->get();
-  }
-  return nullptr;
-}
+quic::BufPtr HQServerTransportFactory::get() { __builtin_trap() /* STUB: not implemented */; }
 
 void HQServerTransportFactory::onQuicTransportReady(
-    std::shared_ptr<quic::QuicSocket> quicSocket) {
-  auto alpn = quicSocket->getAppProtocol();
-  auto it = alpnHandlers_.end();
-  if (alpn) {
-    it = alpnHandlers_.find(*alpn);
-  }
-  auto qevb = quicSocket->getEventBase();
-  folly::EventBase* evb{nullptr};
-  if (qevb) {
-    evb = qevb->getTypedEventBase<quic::FollyQuicEventBase>()
-              ->getBackingEventBase();
-  }
-
-  if (it == alpnHandlers_.end()) {
-    // by default, it's H3
-    handleHQAlpn(std::move(quicSocket), getConnectionManager(evb));
-  } else {
-    it->second.handler(std::move(quicSocket), getConnectionManager(evb));
-  }
-}
+    std::shared_ptr<quic::QuicSocket> quicSocket) { __builtin_trap() /* STUB: not implemented */; }
 
 bool HQServerTransportFactory::onQuicWriteCipherAvailable(
-    std::shared_ptr<quic::QuicSocket> quicSocket) {
-  auto alpn = quicSocket->getAppProtocol();
-  if (alpn && alpnHandlers_.find(*alpn) != alpnHandlers_.end()) {
-    return false;
-  }
-
-  auto qevb = quicSocket->getEventBase();
-  folly::EventBase* evb{nullptr};
-  if (qevb) {
-    evb = qevb->getTypedEventBase<quic::FollyQuicEventBase>()
-              ->getBackingEventBase();
-  }
-  handleHQAlpn(std::move(quicSocket),
-               getConnectionManager(evb),
-               /*calledFromWriteCipherPath=*/true);
-  return true;
-}
+    std::shared_ptr<quic::QuicSocket> quicSocket) { __builtin_trap() /* STUB: not implemented */; }
 
 void HQServerTransportFactory::onConnectionSetupError(
-    std::shared_ptr<quic::QuicSocket>, quic::QuicError code) {
-  LOG(ERROR) << "Failed to accept QUIC connection: " << code.message;
-}
+    std::shared_ptr<quic::QuicSocket>, quic::QuicError code) { __builtin_trap() /* STUB: not implemented */; }
 
 wangle::ConnectionManager* HQServerTransportFactory::getConnectionManager(
-    folly::EventBase* evb) {
-  auto connMgrPtrPtr = connMgr_.get(*evb);
-  wangle::ConnectionManager* connMgr{nullptr};
-  if (connMgrPtrPtr) {
-    connMgr = (*connMgrPtrPtr).get();
-  } else {
-    auto& connMgrPtrRef = connMgr_.emplace(
-        *evb, wangle::ConnectionManager::makeUnique(evb, params_.txnTimeout));
-    connMgr = connMgrPtrRef.get();
-  }
-  return connMgr;
-}
+    folly::EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
 void HQServerTransportFactory::handleHQAlpn(
     std::shared_ptr<quic::QuicSocket> quicSocket,
     wangle::ConnectionManager* connMgr,
-    bool calledFromWriteCipherPath) {
-  wangle::TransportInfo tinfo;
-  auto controller = new HQSessionController(
-      params_, httpTransactionHandlerProvider_, onTransportReadyFn_);
-  auto session = new HQDownstreamSession(
-      connMgr->getDefaultTimeout(), controller, tinfo, controller);
-  quicSocket->setConnectionSetupCallback(session);
-  quicSocket->setConnectionCallback(session);
-  session->setSocket(std::move(quicSocket));
-  session->setEgressSettings(kH3EgressSettings);
-
-  session->startNow();
-  if (calledFromWriteCipherPath) {
-    session->onWriteCipherAvailable();
-  } else {
-    session->onTransportReady();
-  }
-}
+    bool calledFromWriteCipherPath) { __builtin_trap() /* STUB: not implemented */; }
 
 HQServer::HQServer(
     HQServerParams params,
@@ -304,8 +180,7 @@ HQServer::HQServer(
                    params_,
                    std::move(httpTransactionHandlerProvider),
                    std::move(onTransportReadyFn)),
-               std::move(fizzCtx)) {
-}
+               std::move(fizzCtx)) { __builtin_trap() /* STUB: not implemented */; }
 
 HQServer::HQServer(HQServerParams params,
                    std::unique_ptr<quic::QuicServerTransportFactory> factory,
@@ -317,151 +192,54 @@ HQServer::HQServer(HQServerParams params,
           std::move(params),
           std::move(factory),
           createFizzServerContext(
-              supportedAlpns, clientAuth, certificateFilePath, keyFilePath)) {
-}
+              supportedAlpns, clientAuth, certificateFilePath, keyFilePath)) { __builtin_trap() /* STUB: not implemented */; }
 
 HQServer::HQServer(
     HQServerParams params,
     std::unique_ptr<quic::QuicServerTransportFactory> factory,
     std::shared_ptr<const fizz::server::FizzServerContext> fizzCtx)
-    : params_(std::move(params)) {
-  params_.transportSettings.datagramConfig.enabled = true;
-  params_.transportSettings.advertisedKnobFrameSupport = true;
-  server_ = quic::QuicServer::createQuicServer(params_.transportSettings);
-
-  server_->setBindV6Only(false);
-  if (params_.congestionControllerFactory) {
-    server_->setCongestionControllerFactory(
-        params_.congestionControllerFactory);
-  } else {
-    server_->setCongestionControllerFactory(
-        std::make_shared<ServerCongestionControllerFactory>());
-  }
-
-  server_->setQuicServerTransportFactory(std::move(factory));
-  server_->setQuicUDPSocketFactory(
-      std::make_unique<QuicSharedUDPSocketFactory>());
-  server_->setHealthCheckToken("health");
-  server_->setSupportedVersion(params_.quicVersions);
-  server_->setFizzContext(std::move(fizzCtx));
-
-  server_->setQuicExperimentHandlerFn(
-      [](quic::QuicConnectionStateBase& /* conn */, uint16_t experimentId) {
-        VLOG(2) << "quic_experiment handler fired: experimentId="
-                << experimentId;
-      });
-
-  // Apply UDP socket buffer size options if specified
-  folly::SocketOptionMap socketOptions;
-  if (params_.udpRecvBufferSize > 0) {
-    socketOptions[{
-        SOL_SOCKET, SO_RCVBUF, folly::SocketOptionKey::ApplyPos::POST_BIND}] =
-        static_cast<int>(params_.udpRecvBufferSize);
-  }
-  if (params_.udpSendBufferSize > 0) {
-    socketOptions[{
-        SOL_SOCKET, SO_SNDBUF, folly::SocketOptionKey::ApplyPos::POST_BIND}] =
-        static_cast<int>(params_.udpSendBufferSize);
-  }
-  if (!socketOptions.empty()) {
-    server_->setSocketOptions(socketOptions);
-  }
-
-  if (params_.rateLimitPerThread) {
-    server_->setRateLimit(
-        [rateLimitPerThread = params_.rateLimitPerThread.value()]() {
-          return rateLimitPerThread;
-        },
-        1s);
-  }
-  server_->setShouldRegisterKnobParamHandlerFn(
-      [](TransportKnobParamId transportKnobParamId) -> bool { return true; });
-}
+    : params_(std::move(params)) { __builtin_trap() /* STUB: not implemented */; }
 
 void HQServer::start(const folly::SocketAddress& localAddress,
-                     std::vector<folly::EventBase*> evbs) {
-  if (evbs.empty()) {
-    server_->start(localAddress, params_.serverThreads);
-  } else {
-    server_->initialize(localAddress, evbs, true);
-    server_->start();
-  }
-}
+                     std::vector<folly::EventBase*> evbs) { __builtin_trap() /* STUB: not implemented */; }
 
-const folly::SocketAddress HQServer::getAddress() const {
-  server_->waitUntilInitialized();
-  const auto& boundAddr = server_->getAddress();
-  LOG(INFO) << "HQ server started at: " << boundAddr.describe();
-  return boundAddr;
-}
+const folly::SocketAddress HQServer::getAddress() const { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::stop() {
-  server_->shutdown();
-}
+void HQServer::stop() { __builtin_trap() /* STUB: not implemented */; }
 
 void HQServer::rejectNewConnections(
-    std::function<bool(const quic::SocketAddress&)> rejectFn) {
-  server_->rejectNewConnections(std::move(rejectFn));
-}
+    std::function<bool(const quic::SocketAddress&)> rejectFn) { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::setHostId(uint32_t hostId) {
-  server_->setHostId(hostId);
-}
+void HQServer::setHostId(uint32_t hostId) { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::setProcessId(quic::ProcessId processId) {
-  server_->setProcessId(processId);
-}
+void HQServer::setProcessId(quic::ProcessId processId) { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::setConnectionIdVersion(quic::ConnectionIdVersion version) {
-  server_->setConnectionIdVersion(version);
-}
+void HQServer::setConnectionIdVersion(quic::ConnectionIdVersion version) { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::waitUntilInitialized() {
-  server_->waitUntilInitialized();
-}
+void HQServer::waitUntilInitialized() { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::allowBeingTakenOver(const folly::SocketAddress& addr) {
-  server_->allowBeingTakenOver(addr);
-}
+void HQServer::allowBeingTakenOver(const folly::SocketAddress& addr) { __builtin_trap() /* STUB: not implemented */; }
 
-int HQServer::getTakeoverHandlerSocketFD() const {
-  return server_->getTakeoverHandlerSocketFD();
-}
+int HQServer::getTakeoverHandlerSocketFD() const { __builtin_trap() /* STUB: not implemented */; }
 
-std::vector<int> HQServer::getAllListeningSocketFDs() const {
-  return server_->getAllListeningSocketFDs();
-}
+std::vector<int> HQServer::getAllListeningSocketFDs() const { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::setListeningFDs(const std::vector<int>& fds) {
-  server_->setListeningFDs(fds);
-}
+void HQServer::setListeningFDs(const std::vector<int>& fds) { __builtin_trap() /* STUB: not implemented */; }
 
-quic::ProcessId HQServer::getProcessId() const {
-  return server_->getProcessId();
-}
+quic::ProcessId HQServer::getProcessId() const { __builtin_trap() /* STUB: not implemented */; }
 
-TakeoverProtocolVersion HQServer::getTakeoverProtocolVersion() const {
-  return server_->getTakeoverProtocolVersion();
-}
+TakeoverProtocolVersion HQServer::getTakeoverProtocolVersion() const { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::startPacketForwarding(const folly::SocketAddress& addr) {
-  server_->startPacketForwarding(addr);
-}
+void HQServer::startPacketForwarding(const folly::SocketAddress& addr) { __builtin_trap() /* STUB: not implemented */; }
 
-void HQServer::pauseRead() {
-  server_->pauseRead();
-}
+void HQServer::pauseRead() { __builtin_trap() /* STUB: not implemented */; }
 
 void HQServer::setFizzContext(
-    std::shared_ptr<const fizz::server::FizzServerContext> ctx) {
-  server_->setFizzContext(std::move(ctx));
-}
+    std::shared_ptr<const fizz::server::FizzServerContext> ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 void HQServer::setFizzContext(
     folly::EventBase* evb,
-    std::shared_ptr<const fizz::server::FizzServerContext> ctx) {
-  server_->setFizzContext(evb, std::move(ctx));
-}
+    std::shared_ptr<const fizz::server::FizzServerContext> ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 ScopedHQServer::ScopedHQServer(HQServerParams params,
                                const folly::SocketAddress& localAddress,
@@ -475,8 +253,6 @@ ScopedHQServer::ScopedHQServer(HQServerParams params,
           std::move(handlerProvider),
           nullptr,
           createFizzServerContext(
-              supportedAlpns, clientAuth, certificateFilePath, keyFilePath)) {
-  server_.start(localAddress);
-}
+              supportedAlpns, clientAuth, certificateFilePath, keyFilePath)) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace quic::samples

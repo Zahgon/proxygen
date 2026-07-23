@@ -12,17 +12,10 @@
 
 namespace proxygen::coro {
 
-CertReloadSessionPool::~CertReloadSessionPool() {
-  XCHECK(getEventBase()->isInEventBaseThread());
-}
+CertReloadSessionPool::~CertReloadSessionPool() { __builtin_trap() /* STUB: not implemented */; }
 
 void CertReloadSessionPool::setTimerCallback(
     std::function<void(HTTPCoroSessionPool&)> cb,
-    std::chrono::milliseconds interval) {
-  XCHECK(getEventBase()->isInEventBaseThread());
-  if (interval.count() > 0) {
-    reloadTimer_.emplace(*this, std::move(cb), interval);
-  }
-}
+    std::chrono::milliseconds interval) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::coro

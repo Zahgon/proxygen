@@ -13,55 +13,16 @@
 namespace proxygen {
 
 HTTPParallelCodec::HTTPParallelCodec(TransportDirection direction)
-    : transportDirection_(direction), sessionClosing_(ClosingState::OPEN) {
-  switch (transportDirection_) {
-    case TransportDirection::DOWNSTREAM:
-      nextEgressStreamID_ = 2;
-      break;
-    case TransportDirection::UPSTREAM:
-      nextEgressStreamID_ = 1;
-      break;
-    default:
-      LOG(FATAL) << "Unknown transport direction.";
-  }
-}
+    : transportDirection_(direction), sessionClosing_(ClosingState::OPEN) { __builtin_trap() /* STUB: not implemented */; }
 
-HTTPCodec::StreamID HTTPParallelCodec::createStream() {
-  auto ret = nextEgressStreamID_;
-  nextEgressStreamID_ += 2;
-  return ret;
-}
+HTTPCodec::StreamID HTTPParallelCodec::createStream() { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPParallelCodec::isWaitingToDrain() const {
-  return sessionClosing_ == ClosingState::OPEN ||
-         sessionClosing_ == ClosingState::FIRST_GOAWAY_SENT;
-}
+bool HTTPParallelCodec::isWaitingToDrain() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool HTTPParallelCodec::isReusable() const {
-  return (sessionClosing_ == ClosingState::OPEN ||
-          sessionClosing_ == ClosingState::OPEN_WITH_GRACEFUL_DRAIN_ENABLED ||
-          (transportDirection_ == TransportDirection::DOWNSTREAM &&
-           isWaitingToDrain())) &&
-         (ingressGoawayAck_ == std::numeric_limits<uint32_t>::max()) &&
-         (nextEgressStreamID_ <= std::numeric_limits<int32_t>::max() - 2);
-}
+bool HTTPParallelCodec::isReusable() const { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPParallelCodec::enableDoubleGoawayDrain() {
-  if (sessionClosing_ == ClosingState::OPEN) {
-    sessionClosing_ = ClosingState::OPEN_WITH_GRACEFUL_DRAIN_ENABLED;
-  } else {
-    VLOG(3) << "Cannot enable double goaway because the session is already "
-               "draining or closed";
-  }
-}
+void HTTPParallelCodec::enableDoubleGoawayDrain() { __builtin_trap() /* STUB: not implemented */; }
 
-void HTTPParallelCodec::disableDoubleGoawayDrain() {
-  if (sessionClosing_ == ClosingState::OPEN_WITH_GRACEFUL_DRAIN_ENABLED) {
-    sessionClosing_ = ClosingState::OPEN;
-  } else {
-    VLOG(3) << "Cannot enable double goaway because the session is already "
-               "draining or closed, or never enabled GRACEFUL_DRAIN";
-  }
-}
+void HTTPParallelCodec::disableDoubleGoawayDrain() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen

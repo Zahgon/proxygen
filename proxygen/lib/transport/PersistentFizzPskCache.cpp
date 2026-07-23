@@ -11,18 +11,8 @@
 namespace folly {
 
 template <>
-dynamic toDynamic(const proxygen::PersistentCachedPsk& cached) {
-  dynamic d = dynamic::object;
-  d["psk"] = cached.serialized;
-  d["uses"] = cached.uses;
-  return d;
-}
+dynamic toDynamic(const proxygen::PersistentCachedPsk& cached) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-proxygen::PersistentCachedPsk convertTo(const dynamic& d) {
-  proxygen::PersistentCachedPsk psk;
-  psk.serialized = d["psk"].asString();
-  psk.uses = folly::to<size_t>(d["uses"].asInt());
-  return psk;
-}
+proxygen::PersistentCachedPsk convertTo(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

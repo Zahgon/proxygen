@@ -85,8 +85,7 @@ namespace proxygen::detail {
 // ReadHandle & WriteHandle. This struct is a friend of WtStreamManager and
 // consequently has access to private members/functions.
 struct WtStreamManager::Accessor {
-  explicit Accessor(WtStreamManager& sm) : sm_(sm) {
-  }
+  explicit Accessor(WtStreamManager& sm) : sm_(sm) { __builtin_trap() /* STUB: not implemented */; }
   void maybeGrantFc(ReadHandle* rh, uint64_t bytesRead) noexcept;
   void stopSending(ReadHandle& rh, uint32_t err) noexcept;
   void resetStream(WriteHandle& wh,
@@ -97,21 +96,11 @@ struct WtStreamManager::Accessor {
   void done(WriteHandle& wh) noexcept;
   void done(ReadHandle& rh) noexcept;
 
-  bool isIngress(uint64_t id) {
-    return sm_.isIngress(id);
-  }
-  bool isEgress(uint64_t id) {
-    return sm_.isEgress(id);
-  }
-  auto& connSend() {
-    return sm_.connSendFc_;
-  }
-  auto& writableStreams() {
-    return sm_.writableStreams_;
-  }
-  auto& connFcBlockedStreams() {
-    return sm_.connFcBlockedStreams_;
-  }
+  bool isIngress(uint64_t id) { __builtin_trap() /* STUB: not implemented */; }
+  bool isEgress(uint64_t id) { __builtin_trap() /* STUB: not implemented */; }
+  auto& connSend() { __builtin_trap() /* STUB: not implemented */; }
+  auto& writableStreams() { __builtin_trap() /* STUB: not implemented */; }
+  auto& connFcBlockedStreams() { __builtin_trap() /* STUB: not implemented */; }
   WtStreamManager& sm_;
 };
 
@@ -127,25 +116,17 @@ struct BufferedData {
   bool fin{false};
 };
 
-size_t computeChainLength(std::unique_ptr<folly::IOBuf>& buf) {
-  return buf ? buf->computeChainDataLength() : 0;
-}
+size_t computeChainLength(std::unique_ptr<folly::IOBuf>& buf) { __builtin_trap() /* STUB: not implemented */; }
 
 using namespace proxygen::detail;
 using WtException = WtStreamManager::WtException;
-folly::exception_wrapper makeWtException(uint32_t err, std::string_view msg) {
-  return folly::make_exception_wrapper<WtException>(err, std::string{msg});
-}
+folly::exception_wrapper makeWtException(uint32_t err, std::string_view msg) { __builtin_trap() /* STUB: not implemented */; }
 
 using ReadPromise = WtStreamManager::ReadPromise;
-ReadPromise emptyReadPromise() {
-  return ReadPromise::makeEmpty();
-}
+ReadPromise emptyReadPromise() { __builtin_trap() /* STUB: not implemented */; }
 
 using WritePromise = folly::Promise<uint64_t>;
-WritePromise emptyWritePromise() {
-  return WritePromise::makeEmpty();
-}
+WritePromise emptyWritePromise() { __builtin_trap() /* STUB: not implemented */; }
 
 using Result = WtStreamManager::Result;
 using StreamData = WtStreamManager::StreamData;
@@ -226,70 +207,22 @@ namespace proxygen::detail {
  *
  * Otherwise release both connection- and stream-level flow control
  */
-void Accessor::maybeGrantFc(ReadHandle* rh, uint64_t bytesRead) noexcept {
-  // TODO(@damlaj): user-defined flow control values and release when 50% is
-  // read
-  XLOG(DBG6) << __func__ << "; rh=" << rh;
-  if (rh) { // handle stream-level flow control
-    uint64_t initStreamRecvFc = sm_.initStreamRecvFc(rh->getID());
-    auto& streamRecv = rh->streamRecvFc_;
-    // if peer has less than rwnd / 2 to send, issue fc
-    bool issueFc = streamRecv.getAvailable() <= (initStreamRecvFc / 2);
-    XLOG(DBG6) << __func__ << "avail=" << streamRecv.getAvailable()
-               << "; issue=" << issueFc;
-    if (issueFc) {
-      streamRecv.grant(streamRecv.getCurrentOffset() + initStreamRecvFc);
-      sm_.enqueueEvent(MaxStreamData{{streamRecv.getMaxOffset()}, rh->getID()});
-    }
-  }
-  uint64_t initConnRecvFc = sm_.wtConfig_.selfMaxConnData;
-  // if peer has less than rwnd / 2 to send, issue fc
-  auto& connRecv = sm_.connRecvFc_;
-  sm_.connBytesRead_ += bytesRead;
-  bool issueFc =
-      (connRecv.getMaxOffset() - sm_.connBytesRead_) <= (initConnRecvFc / 2);
-  XLOG(DBG6) << __func__ << "; connMaxOffset=" << connRecv.getMaxOffset()
-             << "; connBytesRead_" << sm_.connBytesRead_
-             << "; issue=" << issueFc;
-  if (issueFc) {
-    connRecv.grant(connRecv.getCurrentOffset() + initConnRecvFc);
-    sm_.enqueueEvent(MaxConnData{connRecv.getMaxOffset()});
-  }
-}
+void Accessor::maybeGrantFc(ReadHandle* rh, uint64_t bytesRead) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void Accessor::stopSending(ReadHandle& rh, uint32_t err) noexcept {
-  sm_.enqueueEvent(StopSending{rh.getID(), err});
-}
+void Accessor::stopSending(ReadHandle& rh, uint32_t err) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void Accessor::resetStream(WriteHandle& wh,
                            uint32_t err,
-                           uint64_t reliableSize) noexcept {
-  sm_.enqueueEvent(ResetStream{wh.getID(), err, reliableSize});
-}
+                           uint64_t reliableSize) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void Accessor::onStreamWritable(WriteHandle& wh) noexcept {
-  sm_.onStreamWritable(wh);
-}
+void Accessor::onStreamWritable(WriteHandle& wh) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void Accessor::done(WriteHandle& wh) noexcept {
-  XCHECK_EQ(wh.state_, WriteHandleState::Closed);
-  if (wh.rh_->state_ == ReadHandleState::Closed) { // bidi done
-    sm_.erase(wh.getID());
-  }
-}
+void Accessor::done(WriteHandle& wh) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void Accessor::done(ReadHandle& rh) noexcept {
-  XCHECK_EQ(rh.state_, ReadHandleState::Closed);
-  if (rh.wh_->state_ == WriteHandleState::Closed) { // bidi done
-    sm_.erase(rh.getID());
-  }
-}
+void Accessor::done(ReadHandle& rh) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /*static*/ auto WtStreamManager::nextStreamIds(WtDir dir) noexcept
-    -> NextStreamIds {
-  return dir == Client ? NextStreamIds{.bidi = 0x00, .uni = 0x02}
-                       : NextStreamIds{.bidi = 0x01, .uni = 0x03};
-}
+    -> NextStreamIds { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * MaxStreams (and StreamsCounter) is indexed by the *type* of the stream,
@@ -299,49 +232,26 @@ void Accessor::done(ReadHandle& rh) noexcept {
  */
 /*static*/ auto WtStreamManager::maxStreams(WtDir dir,
                                             const WtConfig& config) noexcept
-    -> MaxStreamsContainer::Type {
-  MaxStreamsContainer::Type res{config.peerMaxStreamsBidi,
-                                config.selfMaxStreamsBidi,
-                                config.peerMaxStreamsUni,
-                                config.selfMaxStreamsUni};
-  if (dir == Server) {
-    res = {config.selfMaxStreamsBidi,
-           config.peerMaxStreamsBidi,
-           config.selfMaxStreamsUni,
-           config.peerMaxStreamsUni};
-  }
-  return res;
-}
+    -> MaxStreamsContainer::Type { __builtin_trap() /* STUB: not implemented */; }
 
 /*static*/ auto WtStreamManager::streamType(uint64_t streamId) noexcept
-    -> StreamType {
-  return static_cast<StreamType>(streamId & 0b11);
-}
+    -> StreamType { __builtin_trap() /* STUB: not implemented */; }
 
 auto WtStreamManager::StreamsCounterContainer::getCounter(
-    uint64_t streamId) noexcept -> StreamsCounter& {
-  return streamsCounter_[streamType(streamId)];
-}
+    uint64_t streamId) noexcept -> StreamsCounter& { __builtin_trap() /* STUB: not implemented */; }
 
 auto WtStreamManager::StreamsCounterContainer::getCounter(
-    uint64_t streamId) const noexcept -> const StreamsCounter& {
-  return streamsCounter_[streamType(streamId)];
-}
+    uint64_t streamId) const noexcept -> const StreamsCounter& { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::MaxStreamsContainer::MaxStreamsContainer(
     Type maxStreams) noexcept
-    : maxStreams_(maxStreams) {
-}
+    : maxStreams_(maxStreams) { __builtin_trap() /* STUB: not implemented */; }
 
 uint64_t WtStreamManager::MaxStreamsContainer::getMaxStreams(
-    uint64_t streamId) const noexcept {
-  return maxStreams_[streamType(streamId)];
-}
+    uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 uint64_t& WtStreamManager::MaxStreamsContainer::getMaxStreams(
-    uint64_t streamId) noexcept {
-  return maxStreams_[streamType(streamId)];
-}
+    uint64_t streamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::WtStreamManager(WtDir dir,
                                  const WtConfig& config,
@@ -356,66 +266,28 @@ WtStreamManager::WtStreamManager(WtDir dir,
       connRecvFc_(config.selfMaxConnData),
       connSendFc_(config.peerMaxConnData),
       egressCb_(egressCb),
-      ingressCb_(ingressCb) {
-  XCHECK(dir <= WtDir::Server) << "invalid dir";
-  if (config.trackClosedStreams) {
-    closedStreams_ = std::make_unique<ClosedStreams>();
-  }
-}
+      ingressCb_(ingressCb) { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::~WtStreamManager() noexcept = default;
 
-bool WtStreamManager::isSelf(uint64_t streamId) const noexcept {
-  return (streamId & 0x01) == uint8_t(dir_);
-}
-bool WtStreamManager::isPeer(uint64_t streamId) const noexcept {
-  return !isSelf(streamId);
-}
+bool WtStreamManager::isSelf(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
+bool WtStreamManager::isPeer(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool WtStreamManager::isUni(uint64_t streamId) const noexcept {
-  return (streamId & 0x02) != 0;
-}
-bool WtStreamManager::isBidi(uint64_t streamId) const noexcept {
-  return !isUni(streamId);
-}
+bool WtStreamManager::isUni(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
+bool WtStreamManager::isBidi(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool WtStreamManager::isIngress(uint64_t streamId) const noexcept {
-  return isBidi(streamId) || isPeer(streamId);
-}
-bool WtStreamManager::isEgress(uint64_t streamId) const noexcept {
-  return isBidi(streamId) || isSelf(streamId);
-}
+bool WtStreamManager::isIngress(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
+bool WtStreamManager::isEgress(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Enqueues an event into events. If this is the first event to be enqueued,
  * it will invoke the Callback (edge-triggered).
  */
-void WtStreamManager::enqueueEvent(Event&& ev) noexcept {
-  bool wasEmpty = !hasEvent();
-  ctrlEvents_.push_back(std::move(ev));
-  if (wasEmpty && hasEvent()) {
-    egressCb_.eventsAvailable();
-  }
-}
+void WtStreamManager::enqueueEvent(Event&& ev) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-WtStreamManager::Result WtStreamManager::onMaxStreams(MaxStreamsBidi bidi) {
-  XCHECK_LE(bidi.maxStreams, kMaxVarint);
-  // the "StreamType" is derived from a self bidi id, simply use
-  // nextStreamIds_
-  auto& maxBidi = maxStreams_.getMaxStreams(nextStreamIds_.bidi);
-  bool valid = bidi.maxStreams >= maxBidi;
-  maxBidi = std::max(maxBidi, bidi.maxStreams);
-  return (Result)valid;
-}
+WtStreamManager::Result WtStreamManager::onMaxStreams(MaxStreamsBidi bidi) { __builtin_trap() /* STUB: not implemented */; }
 
-WtStreamManager::Result WtStreamManager::onMaxStreams(MaxStreamsUni uni) {
-  XCHECK_LE(uni.maxStreams, kMaxVarint);
-  // the "StreamType" is derived from a self uni id, simply use nextStreamIds_
-  auto& maxUni = maxStreams_.getMaxStreams(nextStreamIds_.uni);
-  bool valid = uni.maxStreams >= maxUni;
-  maxUni = std::max(maxUni, uni.maxStreams);
-  return (Result)valid;
-}
+WtStreamManager::Result WtStreamManager::onMaxStreams(MaxStreamsUni uni) { __builtin_trap() /* STUB: not implemented */; }
 
 struct WtStreamManager::BidiHandle {
   WriteHandle wh;
@@ -423,338 +295,87 @@ struct WtStreamManager::BidiHandle {
 
   BidiHandle(uint64_t id, WtStreamManager& sm)
       : wh(id, sm.initStreamSendFc(id), Accessor{sm}),
-        rh(id, sm.initStreamRecvFc(id), Accessor{sm}) {
-    // link ReadHandle<->WriteHandle
-    wh.rh_ = &rh;
-    rh.wh_ = &wh;
-    if (sm.isPeer(id)) {
-      /**
-       * NOTE: & TODO: This is intentionally invoked now, before the stream is
-       * inserted into the map. This is to prevent the case where an
-       * application bidirectionally resets a stream inline (from
-       * IngressCallback::onNewPeerStream) and causes its subsequent
-       * deallocation while the handle is returned to the backing transport
-       * (e.g. the ::getOrCreateBidiHandle invocation that caused this stream
-       * allocation in the first place).
-       *
-       * The backing transport must accumulate these streams and deliver them
-       * to the application in the next EventBase loop. The more appropriate
-       * fix here is for the containing class to pass in a folly::Executor to
-       * StreamManager, allowing WtStreamManager to defer invoking
-       * ::onNewPeerStream (effectively asynchronous w.r.t stream allocation).
-       */
-      sm.ingressCb_.onNewPeerStream(id);
-    }
-  }
+        rh(id, sm.initStreamRecvFc(id), Accessor{sm}) { __builtin_trap() /* STUB: not implemented */; }
 
-  static std::unique_ptr<BidiHandle> make(uint64_t id, WtStreamManager& sm) {
-    return std::make_unique<BidiHandle>(id, sm);
-  }
+  static std::unique_ptr<BidiHandle> make(uint64_t id, WtStreamManager& sm) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-bool WtStreamManager::streamLimitExceeded(uint64_t streamId) const noexcept {
-  uint64_t opened = streamsCounter_.getCounter(streamId).opened;
-  uint64_t limit = maxStreams_.getMaxStreams(streamId);
-  bool exceeded = opened >= limit;
-  XLOG_IF(ERR, exceeded) << __func__ << "; opened=" << opened
-                         << "; limit=" << limit << "; id=" << streamId;
-  return exceeded;
-}
+bool WtStreamManager::streamLimitExceeded(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::BidiHandle* WtStreamManager::getOrCreateBidiHandleImpl(
-    uint64_t streamId) noexcept {
-  auto it = streams_.find(streamId);
-  if (it != streams_.end()) {
-    return it->second.get();
-  }
-  // cannot create if shutdown, closed, or either peer/self limit saturated
-  if (streamLimitExceeded(streamId) || shutdown_ || isClosed(streamId)) {
-    return nullptr;
-  }
-
-  XLOG(DBG8) << "creating id=" << streamId;
-  streamsCounter_.getCounter(streamId).opened++;
-  it = streams_.emplace(streamId, BidiHandle::make(streamId, *this)).first;
-  return it->second.get();
-}
+    uint64_t streamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WebTransport::StreamWriteHandle* WtStreamManager::getOrCreateEgressHandle(
-    uint64_t streamId) noexcept {
-  auto* handle =
-      isEgress(streamId) ? getOrCreateBidiHandleImpl(streamId) : nullptr;
-  return handle ? &handle->wh : nullptr;
-}
+    uint64_t streamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WebTransport::StreamReadHandle* WtStreamManager::getOrCreateIngressHandle(
-    uint64_t streamId) noexcept {
-  auto* handle =
-      isIngress(streamId) ? getOrCreateBidiHandleImpl(streamId) : nullptr;
-  return handle ? &handle->rh : nullptr;
-}
+    uint64_t streamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WebTransport::BidiStreamHandle WtStreamManager::getOrCreateBidiHandle(
-    uint64_t streamId) noexcept {
-  WebTransport::BidiStreamHandle res{nullptr, nullptr};
-  if (auto* handle = getOrCreateBidiHandleImpl(streamId)) {
-    res.readHandle = isIngress(streamId) ? &handle->rh : nullptr;
-    res.writeHandle = isEgress(streamId) ? &handle->wh : nullptr;
-  }
-  return res;
-}
+    uint64_t streamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WebTransport::BidiStreamHandle WtStreamManager::getBidiHandle(
-    uint64_t streamId) const noexcept {
-  WebTransport::BidiStreamHandle res{nullptr, nullptr};
-  auto it = streams_.find(streamId);
-  if (it != streams_.end()) {
-    res.readHandle = isIngress(streamId) ? &it->second->rh : nullptr;
-    res.writeHandle = isEgress(streamId) ? &it->second->wh : nullptr;
-  }
-  return res;
-}
+    uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-WtStreamManager::WtWriteHandle* WtStreamManager::createEgressHandle() noexcept {
-  auto* handle = getOrCreateEgressHandle(nextStreamIds_.uni);
-  nextStreamIds_.uni += (handle ? kStreamIdInc : 0);
-  return handle;
-}
+WtStreamManager::WtWriteHandle* WtStreamManager::createEgressHandle() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-WebTransport::BidiStreamHandle WtStreamManager::createBidiHandle() noexcept {
-  auto handle = getOrCreateBidiHandle(nextStreamIds_.bidi);
-  if (handle.readHandle || handle.writeHandle) {
-    nextStreamIds_.bidi += kStreamIdInc;
-  }
-  return handle;
-}
+WebTransport::BidiStreamHandle WtStreamManager::createBidiHandle() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtStreamManager::setReadCb(WtReadHandle& rh, ReadCallback* rcb) noexcept {
-  readhandle_ref_cast(rh).rcb_ = rcb;
-}
+void WtStreamManager::setReadCb(WtReadHandle& rh, ReadCallback* rcb) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 uint64_t WtStreamManager::recvBytesAvail(
-    const WtReadHandle& rh) const noexcept {
-  return std::min(
-      connRecvFc_.getAvailable(),
-      static_cast<const ReadHandle&>(rh).streamRecvFc_.getAvailable());
-}
+    const WtReadHandle& rh) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 uint64_t WtStreamManager::streamBytesReceived(
-    const WtReadHandle& rh) const noexcept {
-  return static_cast<const ReadHandle&>(rh).streamRecvFc_.getCurrentOffset();
-}
+    const WtReadHandle& rh) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-WtStreamManager::Result WtStreamManager::onMaxData(MaxConnData data) noexcept {
-  XLOG(DBG9) << __func__ << " maxData=" << data.maxData;
-  if (!connSendFc_.grant(data.maxData)) {
-    return Fail;
-  }
-
-  bool wasEmpty = !hasEvent();
-  // Re-add all connection-FC-blocked streams to the priority queue
-  auto blockedStreams = std::move(connFcBlockedStreams_);
-  for (auto* wh : blockedStreams) {
-    auto& writeHandle = writehandle_ref_cast(*wh);
-    if (writeHandle.bufferedSendData_.canSendData()) {
-      writableStreams_.insert(writeHandle.getID(), writeHandle.getPriority());
-    } else {
-      XLOG(ERR) << "Stream " << writeHandle.getID()
-                << " in connFcBlockedStreams_ but !canSendData";
-    }
-  }
-
-  if (wasEmpty && hasEvent()) {
-    egressCb_.eventsAvailable();
-  }
-  return Ok;
-}
+WtStreamManager::Result WtStreamManager::onMaxData(MaxConnData data) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::Result WtStreamManager::onMaxData(
-    MaxStreamData data) noexcept {
-  // TODO(@damlaj): connection-level err if not egress stream?
-  XLOG(DBG9) << __func__ << "; id=" << data.streamId
-             << "; maxData=" << data.maxData;
-  auto* eh = writehandle_ptr_cast(getEgressHandle(data.streamId));
-  return (eh && eh->onMaxData(data.maxData)) ? Ok : Fail;
-}
+    MaxStreamData data) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::Result WtStreamManager::onStopSending(
-    StopSending data) noexcept {
-  XLOG(DBG9) << __func__ << "; id=" << data.streamId << "; err=" << data.err;
-  if (auto* eh = writehandle_ptr_cast(getEgressHandle(data.streamId))) {
-    eh->onStopSending(data.err);
-    return Ok;
-  }
-  return Fail;
-}
+    StopSending data) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::Result WtStreamManager::onResetStream(
-    ResetStream data) noexcept {
-  XLOG(DBG9) << __func__ << "; id=" << data.streamId << "; err=" << data.err;
-  if (auto* rh = readhandle_ptr_cast(getIngressHandle(data.streamId))) {
-    auto ex = makeWtException(uint32_t(data.err), "rx reset_stream");
-    rh->cancel(std::move(ex), data.reliableSize);
-    return Ok;
-  }
-  return Fail;
-}
+    ResetStream data) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtStreamManager::onDrainSession(DrainSession) noexcept {
-  drain_ = true;
-}
+void WtStreamManager::onDrainSession(DrainSession) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtStreamManager::onCloseSession(CloseSession close) noexcept {
-  shutdown(std::move(close));
-}
+void WtStreamManager::onCloseSession(CloseSession close) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-Result WtStreamManager::enqueue(WtReadHandle& rh, StreamData data) noexcept {
-  auto len = computeChainLength(data.data);
-  bool err = !connRecvFc_.reserve(len);
-  return (!err && (readhandle_ref_cast(rh).enqueue(std::move(data)))) ? Ok
-                                                                      : Fail;
-}
+Result WtStreamManager::enqueue(WtReadHandle& rh, StreamData data) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtBufferedStreamData::DequeueResult WtStreamManager::dequeue(
-    WtWriteHandle& wh, uint64_t atMost) noexcept {
-  // we're limited by conn egress fc
-  atMost = std::min(atMost, connSendFc_.getAvailable());
-  auto& writeHandle = writehandle_ref_cast(wh);
-  auto res = writeHandle.dequeue(atMost);
-  // TODO(@damlaj): return len to elide unnecessarily computing chain len
-  auto len = computeChainLength(res.data);
-  // commit len bytes to conn window
-  connSendFc_.commit(len);
+    WtWriteHandle& wh, uint64_t atMost) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  // Connection FC blocked if we have data but conn window is exhausted
-  const bool hasData = !res.fin && writeHandle.bufferedSendData_.hasData();
-  if (connSendFc_.getAvailable() == 0 && hasData) {
-    connFcBlockedStreams_.insert(&wh);
-  }
+void WtStreamManager::onStreamWritable(WtWriteHandle& wh) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  XLOG(DBG8) << __func__ << "; atMost=" << atMost << "; len=" << len
-             << "; fin=" << res.fin;
-  return res;
-}
+void WtStreamManager::drain() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtStreamManager::onStreamWritable(WtWriteHandle& wh) noexcept {
-  // Don't re-insert if already tracked as conn FC blocked
-  auto& writeHandle = writehandle_ref_cast(wh);
+void WtStreamManager::shutdown(CloseSession cs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  if (connSendFc_.getAvailable() == 0 &&
-      !writeHandle.bufferedSendData_.onlyFinPending()) {
-    connFcBlockedStreams_.insert(&wh);
-    return;
-  }
+bool WtStreamManager::canCreateUni() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool wasEmpty = !hasEvent();
-  writableStreams_.insert(writeHandle.getID(), writeHandle.getPriority());
+bool WtStreamManager::canCreateBidi() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  if (wasEmpty && hasEvent()) {
-    egressCb_.eventsAvailable();
-  }
-}
+std::vector<uint64_t> WtStreamManager::streamIds() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtStreamManager::drain() noexcept {
-  drain_ = true;
-  enqueueEvent(DrainSession{});
-}
+bool WtStreamManager::hasEvent() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtStreamManager::shutdown(CloseSession cs) noexcept {
-  if (shutdown_) {
-    return;
-  }
-  shutdown_ = true;
-  XLOG(DBG4) << __func__ << "; ec=" << cs.err << "; err=" << cs.msg;
-  auto ex = makeWtException(cs.err, cs.msg);
-  auto streams = std::move(streams_);
-  for (auto& [_, handle] : streams) {
-    handle->rh.cancel(ex);
-    handle->wh.cancel(ex);
-  }
-  enqueueEvent(std::move(cs));
-}
+uint64_t WtStreamManager::initStreamRecvFc(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool WtStreamManager::canCreateUni() const noexcept {
-  return !shutdown_ && !streamLimitExceeded(nextStreamIds_.uni);
-}
+uint64_t WtStreamManager::initStreamSendFc(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool WtStreamManager::canCreateBidi() const noexcept {
-  return !shutdown_ && !streamLimitExceeded(nextStreamIds_.bidi);
-}
-
-std::vector<uint64_t> WtStreamManager::streamIds() const noexcept {
-  std::vector<uint64_t> result;
-  result.reserve(streams_.size());
-  for (const auto& [id, _] : streams_) {
-    result.push_back(id);
-  }
-  return result;
-}
-
-bool WtStreamManager::hasEvent() const noexcept {
-  return writableStreams_.hasStreams() || !ctrlEvents_.empty();
-}
-
-uint64_t WtStreamManager::initStreamRecvFc(uint64_t streamId) const noexcept {
-  return isBidi(streamId) ? wtConfig_.selfMaxStreamDataBidi
-                          : wtConfig_.selfMaxStreamDataUni;
-}
-
-uint64_t WtStreamManager::initStreamSendFc(uint64_t streamId) const noexcept {
-  return isBidi(streamId) ? wtConfig_.peerMaxStreamDataBidi
-                          : wtConfig_.peerMaxStreamDataUni;
-}
-
-void WtStreamManager::erase(uint64_t streamId) noexcept {
-  bool erased = streams_.erase(streamId) > 0;
-  if (!erased) { // may not be in map if invoked via ::shutdown
-    return;
-  }
-  onClosed(streamId);
-  auto& counter = streamsCounter_.getCounter(streamId);
-  const uint64_t opened = counter.opened;
-  const uint64_t closed = ++counter.closed;
-  XCHECK_GE(opened, closed);
-  // if peer stream, we may need to advertise additional MaxStreams credit.
-  if (isPeer(streamId)) {
-    // compute the number of peer openable streams; if it is <= half of the
-    // initMaxStreams advertised to peer, we advertise additional MaxStreams
-    // credit
-    const uint64_t initStreamLimit = isBidi(streamId)
-                                         ? wtConfig_.selfMaxStreamsBidi
-                                         : wtConfig_.selfMaxStreamsUni;
-    auto& maxStreams = maxStreams_.getMaxStreams(streamId);
-    const uint64_t openable = maxStreams - closed;
-    XLOG(DBG6) << "init=" << initStreamLimit << "; limit=" << maxStreams
-               << "; opened=" << opened << "; closed=" << closed;
-    if (openable <= initStreamLimit / 2) {
-      maxStreams += (initStreamLimit - openable);
-      isBidi(streamId) ? enqueueEvent(MaxStreamsBidi{maxStreams})
-                       : enqueueEvent(MaxStreamsUni{maxStreams});
-    }
-  }
-}
+void WtStreamManager::erase(uint64_t streamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::WtWriteHandle* WtStreamManager::getEgressHandle(
-    uint64_t streamId) const noexcept {
-  return getBidiHandle(streamId).writeHandle;
-}
+    uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WtStreamManager::WtReadHandle* WtStreamManager::getIngressHandle(
-    uint64_t streamId) const noexcept {
-  return getBidiHandle(streamId).readHandle;
-}
+    uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-WtStreamManager::WtWriteHandle* WtStreamManager::nextWritable() const noexcept {
-  auto streamId = writableStreams_.peek();
-  auto* wh =
-      writehandle_ptr_cast(streamId ? getEgressHandle(*streamId) : nullptr);
-  XLOG(DBG6) << __func__ << "; wh=" << wh
-             << "; connSendFc.avail=" << connSendFc_.getAvailable();
-  return (wh && (connSendFc_.getAvailable() > 0 ||
-                 wh->bufferedSendData_.onlyFinPending()))
-             ? wh
-             : nullptr;
-}
+WtStreamManager::WtWriteHandle* WtStreamManager::nextWritable() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Tracks closed streams to prevent attempts at creating streams that have
@@ -775,67 +396,23 @@ struct WtStreamManager::ClosedStreams {
     int64_t start{-1}; // inclusive
     int64_t end{-1};   // inclusive
 
-    [[nodiscard]] bool within(int64_t value) const noexcept {
-      return start <= value && value <= end;
-    }
+    [[nodiscard]] bool within(int64_t value) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator<(const Interval& other) const noexcept {
-      return start < other.start;
-    }
+    bool operator<(const Interval& other) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  ClosedStreams() noexcept {
-    // insert dummy head ({-inf, -inf}) & tail ({inf, inf}) to remove edge-cases
-    // and simplify ::add & ::contains
-    constexpr int64_t kMin = std::numeric_limits<int64_t>::min();
-    constexpr int64_t kMax = std::numeric_limits<int64_t>::max();
-    for (auto& deque : closedStreams) {
-      deque.push_front({kMin, kMin});
-      deque.push_back({kMax, kMax});
-    }
-  }
+  ClosedStreams() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(uint64_t streamId) noexcept {
-    auto& deque = closedStreams[streamType(streamId)];
-    const int64_t id = streamId >> 2;
-    Interval interval{id, id};
-    auto it = std::lower_bound(deque.begin(), deque.end(), interval);
-    XCHECK_NE(it, deque.end());
-    it = deque.insert(it, interval); // insert after
-    // potentially merge std::prev(), it, & std::next()
-    for (int8_t idx = 0; idx < 2; idx++) {
-      auto prev = std::prev(it);
-      const bool adjacent = prev->end == it->start - 1;
-      if (adjacent) {
-        prev->end = it->end;
-        it = std::prev(deque.erase(it));
-      }
-      it++;
-    }
-  }
+  void add(uint64_t streamId) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] bool contains(uint64_t streamId) const noexcept {
-    const auto& deque = closedStreams[streamType(streamId)];
-    const int64_t id = streamId >> 2;
-    Interval interval{.start = id, .end = id};
-    auto it =
-        std::prev(std::upper_bound(deque.cbegin(), deque.cend(), interval));
-    XCHECK_NE(it, deque.end());
-    return it->within(id);
-  }
+  [[nodiscard]] bool contains(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   std::array<std::deque<Interval>, StreamType::Max> closedStreams;
 };
 
-bool WtStreamManager::isClosed(uint64_t streamId) const noexcept {
-  return closedStreams_ ? closedStreams_->contains(streamId) : false;
-}
+bool WtStreamManager::isClosed(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void WtStreamManager::onClosed(uint64_t streamId) const noexcept {
-  if (closedStreams_) {
-    closedStreams_->add(streamId);
-  }
-}
+void WtStreamManager::onClosed(uint64_t streamId) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace proxygen::detail
 
@@ -847,76 +424,14 @@ ReadHandle::ReadHandle(uint64_t id, uint64_t initRecvWnd, Accessor acc) noexcept
       smAccessor_(acc),
       streamRecvFc_(initRecvWnd),
       state_(acc.isIngress(id) ? ReadHandleState::Open
-                               : ReadHandleState::Closed) {
-}
+                               : ReadHandleState::Closed) { __builtin_trap() /* STUB: not implemented */; }
 
-folly::SemiFuture<StreamData> ReadHandle::readStreamData() {
-  XLOG_IF(FATAL, promise_.valid()) << "one pending read at a time";
-  if (!ingress_.chain.empty() || ingress_.fin) {
-    auto len = ingress_.chain.computeChainDataLength();
-    bytesRead_ += len;
-    // only issue conn-level fc if we've rx'd fin
-    smAccessor_.maybeGrantFc(ingress_.fin ? nullptr : this, len);
-    auto res = StreamData{ingress_.chain.pop(), ingress_.fin};
-    XLOG(DBG6) << __func__ << "; len=" << len << "; fin=" << res.fin;
-    if (rcb_) {
-      rcb_->readReady(*this);
-    }
-    finish(ingress_.fin);
-    return folly::makeSemiFuture(std::move(res));
-  }
-  // always deliver buffered data (even if rx fin) prior to delivering err
-  if (auto ex = ex_) {
-    finish(/*done=*/true);
-    return folly::makeSemiFuture<StreamData>(std::move(ex));
-  }
-  auto [p, f] = folly::makePromiseContract<StreamData>();
-  promise_ = std::move(p);
-  return std::move(f);
-}
+folly::SemiFuture<StreamData> ReadHandle::readStreamData() { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Expected<folly::Unit, ReadHandle::ErrCode> ReadHandle::stopSending(
-    uint32_t error) { // wait for peer eom or rst_stream
-  XCHECK_NE(state_, ReadHandleState::Closed);
-  const auto prevState = std::exchange(state_, ReadHandleState::HalfClosed);
-  if (prevState == ReadHandleState::Open) { // egress at most one ss
-    smAccessor_.stopSending(*this, error);
-  }
-  if (auto p = resetPromise(); p.valid()) { // resolve pending read with ex
-    p.setException(makeWtException(kInternalWtErr, "tx stop_sending"));
-  }
-  return folly::unit;
-}
+    uint32_t error) { __builtin_trap() /* STUB: not implemented */; }
 
-Result ReadHandle::enqueue(StreamData&& data) noexcept {
-  auto len = computeChainLength(data.data);
-  const bool ingressDone = state_ == ReadHandleState::Closed || ingress_.fin;
-  if (ingressDone || !streamRecvFc_.reserve(len)) { // error
-    return Result::Fail;
-  }
-  if (len > 0) {
-    // TODO(@damlaj): can improve here and elide buffering when half-closed
-    ingress_.chain.appendToChain(std::move(data.data));
-  }
-  ingress_.fin = data.fin;
-  XLOG(DBG6) << __func__ << "; len=" << len << "; fin=" << data.fin
-             << "; p.valid()=" << promise_.valid();
-  if (auto p = resetPromise(); p.valid()) {
-    // issue only conn-level fc if we've rx'd fin
-    smAccessor_.maybeGrantFc(ingress_.fin ? nullptr : this, len);
-    p.setValue(StreamData{ingress_.chain.pop(), ingress_.fin});
-    if (rcb_) {
-      rcb_->readReady(*this);
-    }
-    finish(ingress_.fin);
-  } else if (state_ == ReadHandleState::HalfClosed && ingress_.fin) {
-    // HalfClosed => app will not read anymore; issue conn-fc & dealloc on fin
-    smAccessor_.maybeGrantFc(/*rh=*/nullptr,
-                             ingress_.chain.computeChainDataLength());
-    finish(ingress_.fin);
-  }
-  return Result::Ok;
-}
+Result ReadHandle::enqueue(StreamData&& data) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Invoked when peer sends rst_stream or when application calls
@@ -926,35 +441,11 @@ Result ReadHandle::enqueue(StreamData&& data) noexcept {
  * this point.
  */
 void ReadHandle::cancel(folly::exception_wrapper ex,
-                        uint64_t reliableSize) noexcept {
-  XLOG(DBG8) << __func__ << "; ex=" << ex.what();
-  // ensures future reads after reliableSize bytes have been read fail
-  ex_ = std::move(ex);
-  reliableSize = (reliableSize == kInvalidVarint) ? bytesRead_ : reliableSize;
-  if (bytesRead_ < reliableSize) {
-    return;
-  }
-  // any pending reads should be resolved with ex
-  if (auto p = resetPromise(); p.valid()) {
-    p.setException(ex_);
-  }
-  // release conn fc credit to peer
-  auto len = ingress_.chain.computeChainDataLength();
-  smAccessor_.maybeGrantFc(/*rh=*/nullptr, len);
-  cs_.requestCancellation();
-  finish(/*done=*/true);
-}
+                        uint64_t reliableSize) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-ReadPromise ReadHandle::resetPromise() noexcept {
-  return std::exchange(promise_, emptyReadPromise());
-}
+ReadPromise ReadHandle::resetPromise() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void ReadHandle::finish(bool done) noexcept {
-  if (done) {
-    state_ = ReadHandleState::Closed;
-    smAccessor_.done(*this);
-  }
-}
+void ReadHandle::finish(bool done) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 WriteHandle::WriteHandle(uint64_t id,
                          uint64_t initSendWnd,
@@ -963,126 +454,33 @@ WriteHandle::WriteHandle(uint64_t id,
       smAccessor_(acc),
       bufferedSendData_(initSendWnd),
       state_(acc.isEgress(id) ? WriteHandleState::Open
-                              : WriteHandleState::Closed) {
-}
+                              : WriteHandleState::Closed) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Expected<WriteHandle::FcState, WriteHandle::ErrCode>
 WriteHandle::writeStreamData(
     std::unique_ptr<folly::IOBuf> data,
     bool fin,
-    WebTransport::ByteEventCallback* byteEventCallback) {
-  // TODO(@damlaj): handle reset stream; elide unnecessarily recomputing len
-  auto len = computeChainLength(data);
-  XLOG_IF(ERR, !(len || fin)) << "no-op writeStreamData";
-  bool connBlocked = smAccessor_.connSend().buffer(len);
-  bool streamBlocked =
-      bufferedSendData_.enqueue(std::move(data), fin, byteEventCallback);
-  XLOG(DBG6) << __func__ << "; id=" << id_ << "; len=" << len << "; fin=" << fin
-             << "; connBlocked=" << connBlocked
-             << "; streamBlocked=" << streamBlocked;
-  if (bufferedSendData_.canSendData()) {
-    smAccessor_.onStreamWritable(*this); // stream is now writable
-  }
-  return streamBlocked ? FcState::BLOCKED : FcState::UNBLOCKED;
-}
+    WebTransport::ByteEventCallback* byteEventCallback) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Expected<folly::Unit, WriteHandle::ErrCode> WriteHandle::resetStream(
-    uint32_t error) {
-  smAccessor_.resetStream(*this, error, /*reliableSize=*/0);
-  // **beware cancel must be last** (`this` can be deleted immediately after)
-  cancel(folly::make_exception_wrapper<WtException>(error, "tx reset_stream"));
-  return folly::unit;
-}
+    uint32_t error) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Expected<folly::Unit, WriteHandle::ErrCode> WriteHandle::setPriority(
-    quic::PriorityQueue::Priority priority) {
-  XCHECK_NE(state_, WriteHandleState::Closed) << "setPriority after close";
+    quic::PriorityQueue::Priority priority) { __builtin_trap() /* STUB: not implemented */; }
 
-  StreamWriteHandle::setPriority(priority);
-  smAccessor_.writableStreams().update(getID(), getPriority());
-
-  return folly::unit;
-}
-
-Result WriteHandle::onMaxData(uint64_t offset) {
-  if (!bufferedSendData_.grant(offset)) {
-    return Result::Fail;
-  }
-  if (bufferedSendData_.canSendData()) {
-    smAccessor_.onStreamWritable(*this); // stream is now writable
-  }
-  return Result::Ok;
-}
+Result WriteHandle::onMaxData(uint64_t offset) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Expected<folly::SemiFuture<uint64_t>, WriteHandle::ErrCode>
-WriteHandle::awaitWritable() {
-  XCHECK(!promise_.valid()) << "at most one pending awaitWritable";
-  const auto bufferAvailable = bufferedSendData_.window().getBufferAvailable();
-  if (bufferAvailable > 0) {
-    return folly::makeSemiFuture(bufferAvailable);
-  }
-  auto [p, f] = folly::makePromiseContract<uint64_t>();
-  promise_ = std::move(p);
-  return std::move(f);
-}
+WriteHandle::awaitWritable() { __builtin_trap() /* STUB: not implemented */; }
 
-WritePromise WriteHandle::resetPromise() noexcept {
-  return std::exchange(promise_, emptyWritePromise());
-}
+WritePromise WriteHandle::resetPromise() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // TODO(@damlaj): StreamData and DequeueResult should be the same struct
 WtBufferedStreamData::DequeueResult WriteHandle::dequeue(
-    uint64_t atMost) noexcept {
-  XCHECK_NE(state_, WriteHandleState::Closed) << "dequeue after close";
+    uint64_t atMost) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  auto res = bufferedSendData_.dequeue(atMost);
-  const auto bufferAvailable = bufferedSendData_.window().getBufferAvailable();
-  if (bufferAvailable > 0) {
-    if (auto p = resetPromise(); p.valid()) {
-      p.setValue(bufferAvailable);
-    }
-  }
+void WriteHandle::cancel(folly::exception_wrapper ex) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  auto bytesDequeued = computeChainLength(res.data);
-  XLOG(DBG6) << __func__ << "; id=" << id_ << "; len=" << bytesDequeued
-             << "; fin=" << res.fin;
+void WriteHandle::onStopSending(uint32_t errCode) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  // Erase if blocked (wrote nothing) or done (!canSendData)
-  // Consume if wrote data and still have more
-  if (bytesDequeued > 0 && bufferedSendData_.canSendData()) {
-    smAccessor_.writableStreams().consume(bytesDequeued);
-  } else {
-    smAccessor_.writableStreams().erase(getID());
-  }
-
-  finish(res.fin);
-  return res;
-}
-
-void WriteHandle::cancel(folly::exception_wrapper ex) noexcept {
-  XLOG(DBG8) << __func__ << "; ex=" << ex.what();
-  ex_ = std::move(ex);
-  bufferedSendData_.clear(id_);
-  // any pending awaitWritable should be resolved with ex
-  if (auto p = resetPromise(); p.valid()) {
-    p.setException(ex_);
-  }
-  smAccessor_.writableStreams().erase(getID());
-  // Also remove from conn FC blocked set if present
-  smAccessor_.connFcBlockedStreams().erase(this);
-  cs_.requestCancellation();
-  // **beware finish must be last** (`this` can be deleted immediately after)
-  finish(/*done=*/true);
-}
-
-void WriteHandle::onStopSending(uint32_t errCode) noexcept {
-  ex_ = makeWtException(errCode, "rx stop_sending");
-  cs_.requestCancellation(); // notify applicaiton of stop sending
-}
-
-void WriteHandle::finish(bool done) noexcept {
-  if (done) {
-    state_ = WriteHandleState::Closed;
-    smAccessor_.done(*this);
-  }
-}
+void WriteHandle::finish(bool done) noexcept { __builtin_trap() /* STUB: not implemented */; }
